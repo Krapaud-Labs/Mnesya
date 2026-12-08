@@ -46,7 +46,7 @@ class TestRegisterEndpoint:
         )
 
         assert response.status_code == 400
-        assert response.json()["detail"] == "Registration failed"
+        assert response.json()["detail"] == "Email already registered"
 
     def test_register_invalid_email(self, client):
         """Test registration with invalid email format."""

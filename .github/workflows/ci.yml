@@ -55,7 +55,10 @@ jobs:
       - run: npx eslint src
       - run: npx tsc --noEmit
       - run: npm test -- --runInBand
-      - run: npm audit --audit-level=high
+      # GHSA-mrhx-c7xc-m3w5 has no compatible Zod 3 fix for Expo 56's CLI.
+      # The checker allows only that exact transitive Expo CLI chain. All other
+      # high and critical npm findings block the workflow.
+      - run: node scripts/check-npm-audit.js
 
   docker:
     name: Docker configuration validation
