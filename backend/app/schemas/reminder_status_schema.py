@@ -6,7 +6,7 @@ This module defines Pydantic schemas for ReminderStatus entity validation and se
 from pydantic import BaseModel, Field, field_validator, ConfigDict
 from datetime import datetime
 from uuid import UUID
-from typing import List, Optional
+from typing import List
 from app.models.reminder_status_enum import ReminderStatusEnum
 
 
@@ -145,5 +145,6 @@ class ActivityLogEntry(BaseModel):
     user_first_name: str
     user_last_name: str
     occurred_at: datetime
+    is_medication: bool = False
 
     model_config = ConfigDict(from_attributes=True)

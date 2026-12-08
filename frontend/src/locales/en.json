@@ -56,7 +56,15 @@
                 "November",
                 "December"
             ],
-            "weekDays": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+            "weekDays": [
+                "Sun",
+                "Mon",
+                "Tue",
+                "Wed",
+                "Thu",
+                "Fri",
+                "Sat"
+            ]
         }
     },
     "welcome": {
@@ -136,8 +144,12 @@
         },
         "activityLog": {
             "title": "Recent activity",
-            "subtitle": "Interactions from the last 48 hours",
+            "subtitle": "Last 7 days",
             "empty": "No recent activity",
+            "noResults": "No results",
+            "today": "Today",
+            "yesterday": "Yesterday",
+            "allUsers": "All",
             "statusDone": "Done",
             "statusPostponed": "Postponed",
             "statusUnable": "Unable",
@@ -173,6 +185,19 @@
         },
         "errors": {
             "deleteError": "An error occurred while deleting the reminder."
+        },
+        "recurrence": {
+            "daily": "Daily",
+            "monthly": "Monthly",
+            "day_short": {
+                "0": "Mo",
+                "1": "Tu",
+                "2": "We",
+                "3": "Th",
+                "4": "Fr",
+                "5": "Sa",
+                "6": "Su"
+            }
         }
     },
     "CreateReminder": {
@@ -180,10 +205,12 @@
         "fields": {
             "For Profile": "Recipient",
             "Reminder Title": "Reminder Title",
-            "Time": "Time"
+            "Message": "Message",
+            "Time": "Time",
+            "scheduling": "Scheduling"
         },
         "placeholders": {
-            "Ex. : Take Medication": "Ex.: Take Medication",
+            "Ex. : Take Medication": "Ex.: Nap, call family...",
             "Enter the description about your reminder": "Enter the description about your reminder"
         },
         "buttons": {
@@ -203,6 +230,44 @@
             "message": "Are you sure you want to create this reminder?",
             "cancel": "Cancel",
             "confirm": "Confirm"
+        },
+        "recurrence": {
+            "toggle": "Recurring reminder",
+            "hint": "Enable the toggle to set up automatic repetition.",
+            "types": {
+                "DAILY": "Daily",
+                "WEEKLY": "Weekly",
+                "MONTHLY": "Monthly"
+            },
+            "days_label": "Repeat on",
+            "days_required": "Select at least one day",
+            "end_date_label": "End date (optional)",
+            "no_end_date": "Indefinite",
+            "clear_end_date": "Remove end date",
+            "day_short": {
+                "0": "Mo",
+                "1": "Tu",
+                "2": "We",
+                "3": "Th",
+                "4": "Fr",
+                "5": "Sa",
+                "6": "Su"
+            },
+            "day_full": {
+                "0": "Monday",
+                "1": "Tuesday",
+                "2": "Wednesday",
+                "3": "Thursday",
+                "4": "Friday",
+                "5": "Saturday",
+                "6": "Sunday"
+            },
+            "description": {
+                "DAILY": "Every day at {{time}}{{end}}",
+                "WEEKLY": "Every {{days}} at {{time}}{{end}}",
+                "MONTHLY": "On the {{day}}th of each month at {{time}}{{end}}",
+                "end_suffix": " · until {{date}}"
+            }
         }
     },
     "UserPairing": {
@@ -333,7 +398,6 @@
             }
         }
     },
-
     "notifications": {
         "repetitions": {
             "reminder": "⏰ REMINDER: {{title}}",
@@ -345,10 +409,78 @@
             "defaultUser": "User"
         }
     },
+    "medication": {
+        "title": "Pill Organizer",
+        "createTitle": "Add a medication",
+        "weekTitle": "My weekly schedule",
+        "selectProfile": "Select a profile",
+        "selectProfileHint": "Select a profile to view their medications",
+        "empty": "No medications for this profile",
+        "addFirst": "Add a medication",
+        "today": "Today",
+        "noMeds": "No medications",
+        "noEndDate": "No end date",
+        "clearEndDate": "Remove end date",
+        "from": "From",
+        "fields": {
+            "name": "Medication name",
+            "dosage": "Dosage (optional)",
+            "frequency": "Frequency",
+            "days": "Days of intake",
+            "moments": "When to take",
+            "startDate": "Start date",
+            "endDate": "End date (optional)"
+        },
+        "moments": {
+            "BEFORE_BREAKFAST": "Before breakfast",
+            "DURING_BREAKFAST": "During breakfast",
+            "AFTER_BREAKFAST": "After breakfast",
+            "BEFORE_LUNCH": "Before lunch",
+            "DURING_LUNCH": "During lunch",
+            "AFTER_LUNCH": "After lunch",
+            "BEFORE_DINNER": "Before dinner",
+            "DURING_DINNER": "During dinner",
+            "AFTER_DINNER": "After dinner",
+            "BEDTIME": "At bedtime"
+        },
+        "placeholders": {
+            "name": "E.g.: Paracetamol",
+            "dosage": "E.g.: 500mg"
+        },
+        "frequency": {
+            "DAILY": "Daily",
+            "WEEKLY": "Weekly"
+        },
+        "status": {
+            "DONE": "Taken",
+            "MISSED": "Missed",
+            "PENDING": "Pending",
+            "POSTPONED": "Postponed"
+        },
+        "buttons": {
+            "save": "Save"
+        },
+        "errors": {
+            "failedToLoad": "Failed to load medications",
+            "nameRequired": "Medication name is required",
+            "momentsRequired": "Select at least one moment",
+            "daysRequired": "Select at least one day"
+        },
+        "deleteModal": {
+            "title": "Delete medication",
+            "message": "This will also delete all associated reminders. This action cannot be undone.",
+            "confirm": "Delete"
+        },
+        "confirmModal": {
+            "title": "Confirm",
+            "message": "Reminders will be automatically created according to the defined schedule."
+        }
+    },
     "tabs": {
         "Home": "Home",
         "Profile": "Profile",
         "Reminders": "Reminders",
+        "Pillulier": "Meds",
         "Refresh": "Refresh",
         "Emergency": "Emergency"
     },

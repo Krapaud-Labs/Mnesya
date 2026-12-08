@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend tests and security
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: python -m pip install --upgrade pip && pip install -r requirements.txt ruff pip-audit
+      - run: python -m compileall -q app
+      - run: ruff check app --select E,F --ignore E501
+      # PYSEC-2026-1325 affects ecdsa 0.19.2, pulled by python-jose 3.5.0.
+      # PYSEC-2026-4298 is mitigated by the HS256-only decode allowlist; a test
+      # verifies that tokens signed with HS512 are rejected. The current
+      # advisory feed lists no patched python-jose release.
+      # All other pip-audit findings remain blocking.
+      - run: pip-audit -r requirements.txt --ignore PYSEC-2026-1325 --ignore PYSEC-2026-4298
+      - name: Backend tests
+        working-directory: .
+        run: docker compose -f docker/docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from tests
+      - name: Clean test services
+        if: always()
+        working-directory: .
+        run: docker compose -f docker/docker-compose.test.yml down -v
+
+  frontend:
+    name: Frontend tests, typecheck and security
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --legacy-peer-deps
+      - run: npx eslint src
+      - run: npx tsc --noEmit
+      - run: npm test -- --runInBand
+      # GHSA-mrhx-c7xc-m3w5 has no compatible Zod 3 fix for Expo 56's CLI.
+      # The checker allows only that exact transitive Expo CLI chain. All other
+      # high and critical npm findings block the workflow.
+      - run: node scripts/check-npm-audit.js
+
+  docker:
+    name: Docker configuration validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f docker/docker-compose.test.yml config
+      - run: docker compose -f docker/docker-compose.prod.yml --env-file docker/.env.example config

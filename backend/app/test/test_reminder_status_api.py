@@ -8,7 +8,6 @@ Tests cover:
 """
 
 import pytest
-from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 from app.models.reminder_status import ReminderStatusModel
 from app.models.reminder_status_enum import ReminderStatusEnum
@@ -132,7 +131,7 @@ class TestGetCurrentStatus:
 
         response = client.get(f"/api/reminder-status/{reminder.id}/current")
 
-        assert response.status_code == 403
+        assert response.status_code == 401
 
     def test_get_current_status_invalid_uuid(self, authenticated_client):
         """Test retrieving status with invalid reminder ID format."""
@@ -235,7 +234,7 @@ class TestGetStatusHistory:
 
         response = client.get(f"/api/reminder-status/{reminder.id}/history")
 
-        assert response.status_code == 403
+        assert response.status_code == 401
 
     def test_get_status_history_invalid_uuid(self, authenticated_client):
         """Test retrieving history with invalid reminder ID format."""
@@ -439,7 +438,7 @@ class TestUpdateReminderStatus:
         update_data = {"status": "DONE"}
         response = client.put(f"/api/reminder-status/{reminder.id}", json=update_data)
 
-        assert response.status_code == 403
+        assert response.status_code == 401
 
     def test_update_status_invalid_uuid(self, authenticated_client):
         """Test updating status with invalid reminder ID format."""
@@ -522,7 +521,7 @@ class TestReminderStatusIntegration:
         reminder = create_test_reminder(caregiver_id=caregiver.id, user_id=user.id)
 
         # 1. Create initial PENDING status
-        initial_status = create_test_reminder_status(
+        _initial_status = create_test_reminder_status(  # noqa: F841
             reminder_id=reminder.id, status=ReminderStatusEnum.PENDING.value
         )
 

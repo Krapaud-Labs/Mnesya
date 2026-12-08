@@ -9,11 +9,10 @@ Tests cover:
 """
 
 import pytest
-from datetime import datetime, timedelta
-
 from fastapi import HTTPException
+from jose import jwt
 
-from app.api.authentication import require_caregiver_role
+from app.api.authentication import SECRET_KEY, require_caregiver_role
 
 
 class TestRegisterEndpoint:
@@ -48,7 +47,7 @@ class TestRegisterEndpoint:
         )
 
         assert response.status_code == 400
-        assert response.json()["detail"] == "Registration failed"
+        assert response.json()["detail"] == "Email already registered"
 
     def test_register_invalid_email(self, client):
         """Test registration with invalid email format."""
@@ -194,11 +193,24 @@ class TestGetMeEndpoint:
         """Test getting profile without authentication token fails."""
         response = client.get("/api/auth/me")
 
-        assert response.status_code == 403  # Forbidden
+        assert response.status_code == 401  # Forbidden
 
     def test_get_me_invalid_token(self, client):
         """Test getting profile with invalid token fails."""
         client.headers.update({"Authorization": "Bearer invalid.token.here"})
+
+        response = client.get("/api/auth/me")
+
+        assert response.status_code == 401
+
+    def test_get_me_rejects_token_signed_with_another_algorithm(self, client):
+        """The API accepts only the configured HS256 JWT algorithm."""
+        token = jwt.encode(
+            {"sub": "unknown-caregiver", "exp": 2_000_000_000},
+            SECRET_KEY,
+            algorithm="HS512",
+        )
+        client.headers.update({"Authorization": f"Bearer {token}"})
 
         response = client.get("/api/auth/me")
 
@@ -220,7 +232,7 @@ class TestLogoutEndpoint:
         """Test logout without token."""
         response = client.post("/api/auth/logout")
 
-        assert response.status_code == 403
+        assert response.status_code == 401
 
     def test_logout_revokes_token(self, authenticated_client):
         """Test that after logout, the same token is rejected."""
@@ -256,7 +268,7 @@ class TestRefreshTokenEndpoint:
         """Test refresh without authentication fails."""
         response = client.post("/api/auth/refresh")
 
-        assert response.status_code == 403
+        assert response.status_code == 401
 
     def test_refresh_token_invalid(self, client):
         """Test refresh with invalid token fails."""

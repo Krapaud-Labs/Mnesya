@@ -56,7 +56,15 @@
                 "Novembre",
                 "Décembre"
             ],
-            "weekDays": ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"]
+            "weekDays": [
+                "Dim",
+                "Lun",
+                "Mar",
+                "Mer",
+                "Jeu",
+                "Ven",
+                "Sam"
+            ]
         }
     },
     "welcome": {
@@ -136,8 +144,12 @@
         },
         "activityLog": {
             "title": "Activité récente",
-            "subtitle": "Interactions des 48 dernières heures",
+            "subtitle": "7 derniers jours",
             "empty": "Aucune activité récente",
+            "noResults": "Aucun résultat",
+            "today": "Aujourd'hui",
+            "yesterday": "Hier",
+            "allUsers": "Tous",
             "statusDone": "Effectué",
             "statusPostponed": "Reporté",
             "statusUnable": "Annulé",
@@ -173,6 +185,19 @@
         },
         "errors": {
             "deleteError": "Une erreur est survenue lors de la suppression du rappel."
+        },
+        "recurrence": {
+            "daily": "Quotidien",
+            "monthly": "Mensuel",
+            "day_short": {
+                "0": "Lu",
+                "1": "Ma",
+                "2": "Me",
+                "3": "Je",
+                "4": "Ve",
+                "5": "Sa",
+                "6": "Di"
+            }
         }
     },
     "CreateReminder": {
@@ -180,10 +205,12 @@
         "fields": {
             "For Profile": "Destinataire",
             "Reminder Title": "Titre du Rappel",
-            "Time": "Heure"
+            "Message": "Message",
+            "Time": "Heure",
+            "scheduling": "Programmation"
         },
         "placeholders": {
-            "Ex. : Take Medication": "Ex : Prendre les médicaments",
+            "Ex. : Take Medication": "Ex : Sieste, appel famille...",
             "Enter the description about your reminder": "Entrer la description à propos de votre rappel"
         },
         "buttons": {
@@ -203,6 +230,44 @@
             "message": "Êtes-vous sûr de vouloir créer ce rappel ?",
             "cancel": "Annuler",
             "confirm": "Confirmer"
+        },
+        "recurrence": {
+            "toggle": "Rappel récurrent",
+            "hint": "Activez le bouton pour configurer une répétition automatique.",
+            "types": {
+                "DAILY": "Quotidien",
+                "WEEKLY": "Hebdo",
+                "MONTHLY": "Mensuel"
+            },
+            "days_label": "Jours de répétition",
+            "days_required": "Sélectionnez au moins un jour",
+            "end_date_label": "Date de fin (optionnel)",
+            "no_end_date": "Indéfini",
+            "clear_end_date": "Supprimer la date de fin",
+            "day_short": {
+                "0": "Lu",
+                "1": "Ma",
+                "2": "Me",
+                "3": "Je",
+                "4": "Ve",
+                "5": "Sa",
+                "6": "Di"
+            },
+            "day_full": {
+                "0": "Lundi",
+                "1": "Mardi",
+                "2": "Mercredi",
+                "3": "Jeudi",
+                "4": "Vendredi",
+                "5": "Samedi",
+                "6": "Dimanche"
+            },
+            "description": {
+                "DAILY": "Tous les jours à {{time}}{{end}}",
+                "WEEKLY": "Chaque {{days}} à {{time}}{{end}}",
+                "MONTHLY": "Le {{day}} de chaque mois à {{time}}{{end}}",
+                "end_suffix": " · jusqu'au {{date}}"
+            }
         }
     },
     "UserPairing": {
@@ -333,7 +398,6 @@
             }
         }
     },
-
     "notifications": {
         "repetitions": {
             "reminder": "⏰ RAPPEL: {{title}}",
@@ -345,10 +409,78 @@
             "defaultUser": "L'utilisateur"
         }
     },
+    "medication": {
+        "title": "Pillulier",
+        "createTitle": "Ajouter un médicament",
+        "weekTitle": "Mon semainier",
+        "selectProfile": "Sélectionner un profil",
+        "selectProfileHint": "Sélectionnez un profil pour voir son pillulier",
+        "empty": "Aucun médicament pour ce profil",
+        "addFirst": "Ajouter un médicament",
+        "today": "Aujourd'hui",
+        "noMeds": "Aucun médicament",
+        "noEndDate": "Sans date de fin",
+        "clearEndDate": "Supprimer la date de fin",
+        "from": "Du",
+        "fields": {
+            "name": "Nom du médicament",
+            "dosage": "Dosage (optionnel)",
+            "frequency": "Fréquence",
+            "days": "Jours de prise",
+            "moments": "Moment de prise",
+            "startDate": "Date de début",
+            "endDate": "Date de fin (optionnel)"
+        },
+        "moments": {
+            "BEFORE_BREAKFAST": "Avant le petit-déj.",
+            "DURING_BREAKFAST": "Pendant le petit-déj.",
+            "AFTER_BREAKFAST": "Après le petit-déj.",
+            "BEFORE_LUNCH": "Avant le déjeuner",
+            "DURING_LUNCH": "Pendant le déjeuner",
+            "AFTER_LUNCH": "Après le déjeuner",
+            "BEFORE_DINNER": "Avant le dîner",
+            "DURING_DINNER": "Pendant le dîner",
+            "AFTER_DINNER": "Après le dîner",
+            "BEDTIME": "Au coucher"
+        },
+        "placeholders": {
+            "name": "Ex : Doliprane",
+            "dosage": "Ex : 500mg"
+        },
+        "frequency": {
+            "DAILY": "Quotidien",
+            "WEEKLY": "Hebdomadaire"
+        },
+        "status": {
+            "DONE": "Pris",
+            "MISSED": "Manqué",
+            "PENDING": "En attente",
+            "POSTPONED": "Reporté"
+        },
+        "buttons": {
+            "save": "Enregistrer"
+        },
+        "errors": {
+            "failedToLoad": "Impossible de charger les médicaments",
+            "nameRequired": "Le nom du médicament est requis",
+            "momentsRequired": "Sélectionnez au moins un moment de prise",
+            "daysRequired": "Sélectionnez au moins un jour"
+        },
+        "deleteModal": {
+            "title": "Supprimer le médicament",
+            "message": "Cette action supprimera également tous les rappels associés. Elle est irréversible.",
+            "confirm": "Supprimer"
+        },
+        "confirmModal": {
+            "title": "Confirmer l'ajout",
+            "message": "Les rappels seront automatiquement créés selon le planning défini."
+        }
+    },
     "tabs": {
         "Home": "Accueil",
         "Profile": "Profil",
         "Reminders": "Rappels",
+        "Pillulier": "Pillulier",
         "Refresh": "Actualiser",
         "Emergency": "Urgences"
     },

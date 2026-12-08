@@ -112,6 +112,10 @@ export interface CreateReminder {
     description?: string;
     scheduled_at: string;
     user_id: string;
+    is_recurring?: boolean;
+    recurrence_type?: 'DAILY' | 'WEEKLY' | 'MONTHLY';
+    recurrence_days?: number[];
+    recurrence_end_date?: string;
 }
 
 /** Full reminder data returned by the backend. */
@@ -125,6 +129,10 @@ export interface ReminderData {
     user_last_name?: string;
     caregiver_id: string;
     current_status?: string;
+    is_recurring: boolean;
+    recurrence_type?: 'DAILY' | 'WEEKLY' | 'MONTHLY';
+    recurrence_days?: number[];
+    recurrence_end_date?: string;
     created_at: string;
     updated_at: string;
 }
@@ -159,4 +167,53 @@ export interface ActivityLogEntry {
     user_first_name: string;
     user_last_name: string;
     occurred_at: string;
+    is_medication: boolean;
+}
+
+/** Full medication data returned by the backend. */
+export interface MedicationData {
+    id: string;
+    caregiver_id: string;
+    user_id: string;
+    name: string;
+    dosage?: string;
+    moments: string[];
+    frequency: 'DAILY' | 'WEEKLY';
+    recurrence_days?: number[];
+    start_date: string;
+    end_date?: string;
+}
+
+/** Payload for creating a new medication. */
+export interface CreateMedication {
+    user_id: string;
+    name: string;
+    dosage?: string;
+    moments: string[];
+    frequency: 'DAILY' | 'WEEKLY';
+    recurrence_days?: number[];
+    start_date: string;
+    end_date?: string;
+}
+
+/** Single medication entry in the semainier (week view). */
+export interface WeekEntry {
+    medication_id: string;
+    name: string;
+    dosage?: string;
+    moment: string;
+    reminder_id: string;
+    status?: string;
+}
+
+/** One day in the semainier. */
+export interface WeekDay {
+    date: string;
+    entries: WeekEntry[];
+}
+
+/** Full semainier response (7 days). */
+export interface WeekResponse {
+    week_start: string;
+    days: WeekDay[];
 }
