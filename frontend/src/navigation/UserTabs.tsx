@@ -41,7 +41,6 @@ const UserTabsContent: React.FC = () => {
             >
                 {/* Emergency button - Opens emergency numbers modal */}
                 <Tab.Screen
-                    // @ts-expect-error -- React Navigation infers wrong RouteName for screens with listeners (known type inference limitation)
                     name="Emergency"
                     component={UserHomeScreen}
                     listeners={() => ({

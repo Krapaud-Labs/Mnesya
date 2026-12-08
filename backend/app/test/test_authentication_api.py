@@ -8,6 +8,11 @@ Tests cover:
 - POST /api/auth/refresh - Refresh access token
 """
 
+import pytest
+from fastapi import HTTPException
+
+from app.api.authentication import require_caregiver_role
+
 
 class TestRegisterEndpoint:
     """Tests for POST /api/auth/register"""
