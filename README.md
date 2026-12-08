@@ -16,6 +16,7 @@ Mobile reminder application for elderly people and their caregivers.
 - [API Documentation](#api-documentation)
 - [Development](#development)
 - [Tests](#tests)
+- [CI and dependency security](#ci-and-dependency-security)
 - [Bug History](#bug-history)
 - [Authors](#authors)
 - [License](#license)
@@ -44,19 +45,22 @@ Mnesya is a mobile reminder application designed to help elderly people (Users) 
 - Maximum 3 buttons per screen
 - Linear journey without complex navigation
 
-### MVP Scope - Current Implementation (Mar 4, 2026)
+### MVP Scope - Current Implementation (May 12, 2026)
 
-- **12 screens implemented**:
+- **15 screens implemented**:
   - 1 Shared screen: WelcomeScreen
-  - 8 Caregiver screens: LoginScreen, RegisterScreen, DashboardScreen, CaregiverProfileScreen, CreateProfileScreen, CreateReminderScreen, RemindersListScreen, UserProfileDetailScreen
-  - 3 User screens: UserPairingScreen, UserHomeScreen, ReminderNotificationScreen
+  - 9 Caregiver screens: LoginScreen, RegisterScreen, DashboardScreen, CaregiverProfileScreen, CreateProfileScreen, CreateReminderScreen, RemindersListScreen, UserProfileDetailScreen, CaregiverPillulierScreen
+  - 2 Caregiver modal screens: CreateMedicationScreen
+  - 4 User screens: UserPairingScreen, UserHomeScreen, ReminderNotificationScreen, UserPillulierScreen
 - **Internationalization**: Full bilingual support (FR/EN) with i18next (months, week days, all pickers fully translated)
 - **Enhanced Notifications**: Backend scheduler with 3 jobs (T+0, T+5, T+10 min) + automatic caregiver alerts
 - **Activity Log**: Caregiver dashboard bell icon showing the last 48 h of user interactions (DONE/POSTPONED/UNABLE/MISSED) with unread badge
 - **Rate Limiting**: Register (3/min) and Login (5/min) with user-facing modal on HTTP 429
-- **API Integration**: Frontend fully connected to backend (auth, profiles, pairing, reminders, reminder status, activity log)
+- **Recurring Reminders**: DAILY / WEEKLY / MONTHLY recurrence with optional end date , full-stack feature (frontend modal UI + backend scheduler + Pydantic validation)
+- **Medication Management (Pillulier)**: Full-stack medication feature , CRUD + automatic reminder generation + 7-day semainier for users
+- **API Integration**: Frontend fully connected to backend (auth, profiles, pairing, reminders, reminder status, activity log, medication)
 - **Code Quality**: ESLint v9 configured (0 errors, 0 warnings across all frontend files)
-- **Current status**: Frontend 100% connected, Backend 100% (auth, profiles, pairing, reminders, reminder status, activity log all live)
+- **Current status**: Frontend 100% connected, Backend 100% (auth, profiles, pairing, reminders, reminder status, activity log, medication all live)
 - **Detailed User Stories**: See [Technical Documentation \_ Mnesya.pdf](docs/Technical%20Documentation%20_%20Mnesya.pdf) (MoSCoW method, US-001 to US-027)
 
 ## Features
@@ -83,8 +87,23 @@ Mnesya is a mobile reminder application designed to help elderly people (Users) 
 - ✅ Chronological reminder view with filters (date, profile, status) - Fully integrated
 - ✅ Status tracking (Done, Pending, Postponed, Unable) - Fully integrated
 - ✅ Tab navigation (Home | Reminders | Profile) - Implemented
-- ✅ **Activity log**: Bell icon in caregiver dashboard header — displays the last 48 h of user interactions (DONE / POSTPONED / UNABLE / MISSED), with a red unread badge when new entries are detected and auto-reload on screen focus
+- ✅ **Activity log**: Bell icon in caregiver dashboard header , displays the last 48 h of user interactions (DONE / POSTPONED / UNABLE / MISSED), with a red unread badge when new entries are detected and auto-reload on screen focus
 - ✅ **Rate limiting feedback**: HTTP 429 from Register (3/min) or Login (5/min) triggers a dedicated `RateLimitModal` instead of a generic error
+- ✅ **Recurring reminders**: DAILY / WEEKLY / MONTHLY recurrence with optional end date
+  - Dedicated scheduling modal (`pageSheet`) for date, time and recurrence config
+  - Day selector for WEEKLY (Monday → Sunday), inline display with `·` separator
+  - Recurrence summary card on the main form (no scroll required)
+  - Backend: `calculate_next_occurrence` + `schedule_next_occurrence` (APScheduler)
+  - Pydantic validation: recurrence type required when `is_recurring`, days required for WEEKLY
+
+### Medication Management / Pillulier (v1.3.0)
+
+- ✅ Medication creation (name, dosage, DAILY/WEEKLY frequency, multiple times per day, start/end dates) , Fully integrated
+- ✅ Automatic reminder generation , one `ReminderModel` per time slot, linked via `medication_id`
+- ✅ Caregiver pillulier screen , profile selector, medication list with time badges, delete with confirmation
+- ✅ User semainier , 7-day week view (Mon→Sun) with per-day status dots (DONE/MISSED/PENDING/POSTPONED), week navigation, "Aujourd'hui" badge
+- ✅ Backend: `MedicationFacade`, `MedicationRepository`, Alembic migration 007 (table `medication` + FK on `reminder`)
+- ✅ 44 backend unit tests + 33 frontend tests (medicationService, useMedications, useWeekSchedule)
 
 ### User Interface (Elderly Person)
 
@@ -136,13 +155,13 @@ Mnesya is a mobile reminder application designed to help elderly people (Users) 
 
 6. ✅ **Activity Log**: Caregiver opens dashboard bell → Frontend → FastAPI → PostgreSQL (JOIN reminder_status + reminder + user)
    - Frontend: `useActivityLog` hook + `ActivityLogModal` component, unread badge logic
-   - Backend: `GET /api/reminder-status/caregiver/recent` — 48 h window, DONE/POSTPONED/UNABLE/MISSED only
+   - Backend: `GET /api/reminder-status/caregiver/recent` , 48 h window, DONE/POSTPONED/UNABLE/MISSED only
 
 ## Technologies
 
 ### Frontend
 
-- **Framework** : React Native 0.81.5 with Expo 54 (iOS/Android)
+- **Framework** : React Native 0.85.3 with Expo 56 (iOS/Android)
 - **Language**: TypeScript 5.9
 - **State Management** : React Hooks + AsyncStorage
 - **Navigation** : React Navigation 7 (Stack + Bottom Tabs)
@@ -159,29 +178,31 @@ Mnesya is a mobile reminder application designed to help elderly people (Users) 
 
 - **Framework** : Python 3.9+ with FastAPI 0.104.1
 - **Database** : PostgreSQL 13+ with psycopg2-binary
-- **ORM** : SQLAlchemy 2.0.23 with Alembic 1.12.1 (2 migrations)
-- **Authentication** : JWT with python-jose — implemented
+- **ORM** : SQLAlchemy 2.0.50 with Alembic 1.12.1 (9 migration revisions in the repository)
+- **Authentication** : JWT with python-jose , implemented
 - **Async Tasks** : APScheduler 3.10.4 (3 background jobs every 60s)
   - **Push Notifications** : Expo Push Service (fully integrated)
 - **Current Implementation Status**:
-  - ✅ SQLAlchemy Models (Caregiver, User, Reminder, ReminderStatus, PushToken, PairingCode)
-  - ✅ Persistence Repositories (BaseRepository + 6 domain-specific)
-  - ✅ Service Facades (caregiver, user, reminder, reminder_status, notification)
-  - ✅ Pydantic Schemas (caregiver, user, reminder, reminder_status, push_token, authentication, pairing_code)
-  - ✅ FastAPI app with health endpoint
+  - ✅ SQLAlchemy Models (Caregiver, User, Reminder, ReminderStatus, PushToken, PairingCode, Medication)
+  - ✅ Persistence Repositories (BaseRepository + 7 domain-specific, incl. MedicationRepository)
+  - ✅ Service Facades (caregiver, user, reminder, reminder_status, notification, medication)
+  - ✅ Pydantic Schemas (caregiver, user, reminder, reminder_status, push_token, authentication, pairing_code, medication)
+  - ⚠️ No `/health` endpoint is currently exposed; add it before relying on health-check supervision
   - ✅ JWT Authentication (`/api/auth/register`, `/api/auth/login`)
   - ✅ User profile CRUD (`/api/users`)
   - ✅ Caregiver profile management (`/api/caregivers`)
   - ✅ Pairing code generate + verify (`/api/pairing`)
-  - ✅ Alembic migrations configured and applied (3 migrations)
+  - ✅ Alembic migrations configured; application on an empty database still requires runtime verification
   - ✅ Docker Compose full setup (PostgreSQL + Backend + Worker)
-  - ✅ pytest test suite (authentication, pairing, user, caregiver, reminder, reminder_status, push_notification)
-  - ✅ Reminder API endpoints (`/api/reminders`) — full CRUD
+  - ✅ pytest test suite (authentication, pairing, user, caregiver, reminder, reminder_status, push_notification, medication)
+  - ✅ Reminder API endpoints (`/api/reminders`) , full CRUD
   - ✅ Reminder status update endpoint (`/api/reminder-status/{id}`)
-  - ✅ Push token registration (`/api/push-tokens`) — register, unregister, list
-  - ✅ APScheduler Worker — 3 jobs: T+0 user notification, T+5 retry, T+10 caregiver escalation
-  - ✅ Rate limiting — Register: 3/min, Login: 5/min (SlowAPI)
-  - ✅ Activity log endpoint (`GET /api/reminder-status/caregiver/recent`) — last 48 h, DONE/POSTPONED/UNABLE/MISSED
+  - ✅ Push token registration (`/api/push-tokens`) , register, unregister, list
+  - ✅ APScheduler Worker , 3 jobs: T+0 user notification, T+5 retry, T+10 caregiver escalation
+  - ✅ Rate limiting , Register: 3/min, Login: 5/min (SlowAPI)
+  - ✅ Activity log endpoint (`GET /api/reminder-status/caregiver/recent`) , last 48 h, DONE/POSTPONED/UNABLE/MISSED
+  - ✅ Medication CRUD + auto-generation of reminders (`/api/medication`) , create, list by user, get, update, delete
+  - ✅ Medication semainier endpoint (`GET /api/medication/week`) , 7-day schedule with per-entry status
 
 ### Infrastructure
 
@@ -193,8 +214,8 @@ Mnesya is a mobile reminder application designed to help elderly people (Users) 
 
 ### Current Status (Mar 2, 2026)
 
-**Frontend**: Fully operational — connected to real backend (auth, profiles, pairing, reminders, reminder status, activity log)  
-**Backend**: Fully operational — all MVP endpoints live  
+**Frontend**: Fully operational , connected to real backend (auth, profiles, pairing, reminders, reminder status, activity log)
+**Backend**: Fully operational , all MVP endpoints live
 **Docker**: Fully configured with PostgreSQL, Backend, and Worker services
 
 ### Prerequisites
@@ -222,8 +243,8 @@ docker-compose ps
 docker-compose logs -f backend
 ```
 
-The backend will be available at `http://localhost:8000`  
-Health endpoint: `http://localhost:8000/health`
+The backend will be available at `http://localhost:8000`.
+The current application has no `/health` endpoint. Use the root endpoint only as a basic reachability check until a dedicated health route is implemented.
 
 ### Manual Installation
 
@@ -286,7 +307,8 @@ mnesya/
 │   │   │   ├── pairing.py             # /api/pairing (generate + verify)
 │   │   │   ├── reminder.py            # /api/reminders (full CRUD)
 │   │   │   ├── reminder_status_api.py # /api/reminders/{id}/status
-│   │   │   └── push_notification.py   # /api/push-tokens (register, unregister, list)
+│   │   │   ├── push_notification.py   # /api/push-tokens (register, unregister, list)
+│   │   │   └── medication.py          # /api/medication (CRUD + semainier)
 │   │   ├── models/            # SQLAlchemy ORM models
 │   │   │   ├── caregiver.py
 │   │   │   ├── user.py
@@ -294,7 +316,8 @@ mnesya/
 │   │   │   ├── reminder_status.py
 │   │   │   ├── reminder_status_enum.py
 │   │   │   ├── push_token.py
-│   │   │   └── pairing_code.py
+│   │   │   ├── pairing_code.py
+│   │   │   └── medication.py
 │   │   ├── persistence/       # Repository pattern (data access layer)
 │   │   │   ├── base_repository.py
 │   │   │   ├── caregiver_repository.py
@@ -308,7 +331,8 @@ mnesya/
 │   │   │   ├── user_facade.py
 │   │   │   ├── reminder_facade.py
 │   │   │   ├── reminder_status_facade.py
-│   │   │   └── notification_services.py  # Expo Push SDK integration
+│   │   │   ├── notification_services.py  # Expo Push SDK integration
+│   │   │   └── medication_facade.py      # Medication CRUD + reminder generation
 │   │   ├── schemas/           # Pydantic validation schemas
 │   │   │   ├── authentication_schema.py
 │   │   │   ├── caregiver_schema.py
@@ -324,7 +348,9 @@ mnesya/
 │   │       ├── test_user_api.py
 │   │       ├── test_reminder_api.py
 │   │       ├── test_reminder_status_api.py
-│   │       └── test_push_notification_api.py
+│   │       ├── test_push_notification_api.py
+│   │       ├── test_recurrence.py          # Recurrence unit tests (24 tests, no DB required)
+│   │       └── test_medication.py          # Medication unit tests (44 tests, no DB required)
 │   ├── worker/                # APScheduler background jobs
 │   │   └── scheduler.py       # 3 jobs: T+0 notify, T+5 retry, T+10 escalate
 │   ├── alembic/               # Database migrations
@@ -400,6 +426,7 @@ mnesya/
 │   │   │   ├── animations.ts       # Bell swing + pulse animations
 │   │   │   ├── dateUtils.ts        # Age calculation from birthday
 │   │   │   ├── notifications.ts    # Expo Notifications setup + repetitions
+│   │   │   ├── recurrenceUtils.ts  # Recurrence display helpers (formatDate, getRecurrenceDescription…)
 │   │   │   └── validation.ts       # Form field validation functions
 │   │   └── data/
 │   │       └── fakeData.ts         # Mock data for local testing
@@ -431,7 +458,7 @@ mnesya/
 
 ## API Documentation
 
-> Base URL: `http://localhost:8000`  
+> Base URL: `http://localhost:8000`
 > Interactive docs: `http://localhost:8000/docs` (Swagger UI)
 
 ### Authentication
@@ -484,7 +511,7 @@ mnesya/
 | `/api/reminder-status/{id}/current`     | GET    | Get current status of a reminder      | Yes             |
 | `/api/reminder-status/{id}/history`     | GET    | Get full status history of a reminder | Yes             |
 | `/api/reminder-status/{id}`             | PUT    | Update status (Done/Postponed/Unable) | Yes (User)      |
-| `/api/reminder-status/caregiver/recent` | GET    | Activity log — last 48 h interactions | Yes (Caregiver) |
+| `/api/reminder-status/caregiver/recent` | GET    | Activity log , last 48 h interactions | Yes (Caregiver) |
 | `/api/reminder-status/valid-statuses`   | GET    | List all valid status values          | Yes             |
 
 ### Push Notifications
@@ -494,6 +521,17 @@ mnesya/
 | `/api/push-tokens/register`   | POST   | Register device push token | Yes (Caregiver or User) |
 | `/api/push-tokens/unregister` | DELETE | Remove device push token   | Yes (Caregiver or User) |
 | `/api/push-tokens/my-tokens`  | GET    | List my registered tokens  | Yes (Caregiver or User) |
+
+### Medication (Pillulier)
+
+| Endpoint                        | Method | Description                                      | Auth            |
+| ------------------------------- | ------ | ------------------------------------------------ | --------------- |
+| `/api/medication`               | POST   | Create medication + auto-generate reminders      | Yes (Caregiver) |
+| `/api/medication/week`          | GET    | 7-day semainier for authenticated user           | Yes (User)      |
+| `/api/medication/user/{id}`     | GET    | List medications for a user                      | Yes (Caregiver) |
+| `/api/medication/{id}`          | GET    | Get a medication by ID                           | Yes             |
+| `/api/medication/{id}`          | PUT    | Update medication (regenerates reminders)        | Yes (Caregiver) |
+| `/api/medication/{id}`          | DELETE | Delete medication and linked reminders           | Yes (Caregiver) |
 
 ### Request Examples
 
@@ -608,37 +646,45 @@ docs: update README
 
 **📋 Complete Test Documentation**: [backend/app/test/README.md](backend/app/test/README.md)
 
-**Test Suite**: 296 tests (166 API integration tests + 130 unit tests)  
-**Status**: ✅ All tests passing
+**Test Suite**: 234 backend tests across the API and domain suites.
+**Current status**: The CI backend gate compiles, lints, audits dependencies, and runs the Docker regression suite. The medication API accepts both the current `moments` representation and the legacy `times` representation during migration.
 
 ```bash
 cd backend
 
-# Run all tests
-pytest app/test/
+# Run all tests (requires Docker , see docker/docker-compose.test.yml)
+docker-compose -f docker/docker-compose.test.yml up --build --abort-on-container-exit
 
-# With coverage
-pytest app/test/ --cov=app
+# Run recurrence unit tests locally (no database required)
+PYTHONPATH=. venv/bin/pytest app/test/test_recurrence.py -v --noconftest
 ```
 
 #### Backend Test Files
 
 **API Integration Tests (166 tests)**:
 
-- `test_authentication_api.py` — Register, login, token validation (19 tests)
-- `test_caregiver_api.py` — Caregiver profile CRUD (14 tests)
-- `test_pairing_api.py` — Generate and verify pairing codes (18 tests)
-- `test_user_api.py` — User profile CRUD (27 tests)
-- `test_reminder_api.py` — Reminder CRUD endpoints (36 tests)
-- `test_reminder_status_api.py` — Reminder status update endpoint (32 tests)
-- `test_push_notification_api.py` — Push token register, unregister, list (20 tests)
+- `test_authentication_api.py` , Register, login, token validation (19 tests)
+- `test_caregiver_api.py` , Caregiver profile CRUD (14 tests)
+- `test_pairing_api.py` , Generate and verify pairing codes (18 tests)
+- `test_user_api.py` , User profile CRUD (27 tests)
+- `test_reminder_api.py` , Reminder CRUD endpoints (36 tests)
+- `test_reminder_status_api.py` , Reminder status update endpoint (32 tests)
+- `test_push_notification_api.py` , Push token register, unregister, list (20 tests)
 
-**Unit Tests (130 tests)**:
+**Unit Tests (154 tests)**:
 
-- `test.py` — Models validation, schemas validation, business logic, entity relationships
+- `test.py` , Models validation, schemas validation, business logic, entity relationships
   - Model tests (65): User, Caregiver, Reminder, ReminderStatus
   - Schema tests (49): Create/Update validation
   - Integration tests (16): Edge cases and model interactions
+- `test_recurrence.py` , Recurrence logic unit tests (24 tests)
+  - `calculate_next_occurrence`: DAILY, WEEKLY, MONTHLY, end date cutoff, edge cases
+  - `schedule_next_occurrence`: DB interaction, returns True/False
+  - `ReminderCreate` schema: recurrence validation rules (all 9 cases)
+- `test_medication.py` , Medication unit tests (44 tests, no database required)
+  - `MedicationFacade.create_medication`: DAILY/WEEKLY, multiple times, reminder auto-generation
+  - `MedicationFacade.get_week`: semainier 7 days, status resolution, past/present/future
+  - `MedicationCreate` schema: WEEKLY/recurrence_days cross-validation, HH:MM format
 
 **Tool**: pytest + SQLAlchemy test database
 
@@ -646,8 +692,8 @@ pytest app/test/ --cov=app
 
 **📋 Complete Test Documentation**: [frontend/README-tests.md](frontend/README-tests.md)
 
-**Test Suite**: 220 tests (16 test suites)  
-**Status**: ✅ All tests passing
+**Test Suite**: 20 suites are declared in the repository.
+**Current status**: Jest runs with the configured React Native preset and the CI frontend gate also runs ESLint, TypeScript, and the high-severity npm audit.
 
 ```bash
 cd frontend
@@ -659,24 +705,33 @@ npm test
 npm test -- --coverage
 ```
 
-#### Frontend Test Files (220 tests across 16 suites)
+#### Frontend Test Files (283 tests across 20 suites)
 
-- `__tests__/hooks/useFormValidation.test.ts` — Form validation hook (18 tests)
-- `__tests__/utils/validation.test.ts` — Validation utility functions (42 tests)
-- `services/__tests__/authService.test.ts` — register, login API calls (24 tests)
-- `services/__tests__/tokenService.test.ts` — JWT storage and retrieval (11 tests)
-- `services/__tests__/reminderService.test.ts` — Reminder CRUD API calls (16 tests)
-- `services/__tests__/pairingService.test.ts` — Pairing code generate and verify (7 tests)
-- `services/__tests__/profileService.test.ts` — User profile CRUD API calls (11 tests)
-- `hooks/__tests__/useCaregiverProfile.test.ts` — Hook loading/error/reload behaviour (9 tests)
-- `hooks/__tests__/useUserProfile.test.ts` — User profile hook behaviour (7 tests)
-- `hooks/__tests__/useUserProfiles.test.ts` — Profiles list hook behaviour (6 tests)
-- `hooks/__tests__/useUserReminders.test.ts` — Reminders list hook behaviour (6 tests)
-- `hooks/__tests__/useCaregiverReminders.test.ts` — Caregiver reminders hook behaviour (6 tests)
-- `hooks/__tests__/useReminderStatus.test.ts` — Reminder status hook behaviour (6 tests)
-- `components/__tests__/UpdateUserProfileModal.test.tsx` — Modal rendering and validation (21 tests)
-- `components/__tests__/UpdateCaregiverProfileModal.test.tsx` — Modal rendering and validation (16 tests)
-- `utils/__tests__/validation.test.ts` — Form validation utility functions (42 tests)
+- `__tests__/hooks/useFormValidation.test.ts` , Form validation hook (18 tests)
+- `__tests__/utils/validation.test.ts` , Validation utility functions (42 tests)
+- `services/__tests__/authService.test.ts` , register, login API calls (24 tests)
+- `services/__tests__/tokenService.test.ts` , JWT storage and retrieval (11 tests)
+- `services/__tests__/reminderService.test.ts` , Reminder CRUD + recurring payloads (19 tests)
+- `services/__tests__/pairingService.test.ts` , Pairing code generate and verify (7 tests)
+- `services/__tests__/profileService.test.ts` , User profile CRUD API calls (11 tests)
+- `hooks/__tests__/useCaregiverProfile.test.ts` , Hook loading/error/reload behaviour (9 tests)
+- `hooks/__tests__/useUserProfile.test.ts` , User profile hook behaviour (7 tests)
+- `hooks/__tests__/useUserProfiles.test.ts` , Profiles list hook behaviour (6 tests)
+- `hooks/__tests__/useUserReminders.test.ts` , Reminders list hook behaviour (6 tests)
+- `hooks/__tests__/useCaregiverReminders.test.ts` , Caregiver reminders hook behaviour (6 tests)
+- `hooks/__tests__/useReminderStatus.test.ts` , Reminder status hook behaviour (6 tests)
+- `components/__tests__/UpdateUserProfileModal.test.tsx` , Modal rendering and validation (21 tests)
+- `components/__tests__/UpdateCaregiverProfileModal.test.tsx` , Modal rendering and validation (16 tests)
+- `utils/__tests__/validation.test.ts` , Form validation utility functions (42 tests)
+- `utils/__tests__/recurrenceUtils.test.ts` , Recurrence display and validation helpers (35 tests)
+  - `formatDate` / `formatTime`: padding, format DD/MM/YYYY and HH:MM
+  - `getRecurrenceSummary`: DAILY / WEEKLY / MONTHLY / off state / no days / mutation guard
+  - `getRecurrenceDescription`: all types, end date suffix, empty WEEKLY
+  - `getSchedulingSummary`: with and without recurrence
+  - `isRecurrenceValid`: WEEKLY/no days → false, all other cases → true
+- `services/__tests__/medicationService.test.ts` , Medication CRUD + week schedule API calls (15 tests)
+- `hooks/__tests__/useMedications.test.ts` , Loading, null userId guard, reload/silentReload (9 tests)
+- `hooks/__tests__/useWeekSchedule.test.ts` , Week navigation, reload, auth error handling (9 tests)
 - **Tools**: Jest + React Native Testing Library + ESLint v9
 
 ### Manual Tests
@@ -687,9 +742,11 @@ Acceptance criteria checklist to verify before each Production deployment:
 
 - [x] A caregiver can create an account and log in
 - [x] A caregiver can create and edit a user profile
-- [x] A caregiver can generate a 24h valid pairing code
+- [ ] A caregiver can generate and verify a 5-minute pairing code in the deployed version
 - [x] A user can pair with the code and receive a JWT
 - [x] A caregiver can create a one-shot reminder
+- [x] A caregiver can create a recurring reminder (DAILY / WEEKLY / MONTHLY) with optional end date
+- [x] A recurring reminder automatically reschedules after each completion
 - [x] A user receives a full-screen notification at reminder time
 - [x] A user can respond Done/Remind Later/Unable
 - [x] "Remind later" triggers a new local notification
@@ -706,23 +763,22 @@ Acceptance criteria checklist to verify before each Production deployment:
 #### Technical
 
 - [x] JWT token is stored and restored correctly across sessions
-- [x] Pairing code expires after 24h (backend enforcement)
+- [ ] Pairing code expiration and single use are verified against the deployed version
 - [x] Notifications work when the app is in the background
 - [x] API errors are displayed gracefully (no crashes)
 
-### CI/CD
+## CI and dependency security
 
-⚠️ Not yet configured — planned for future sprints:
+The workflow in `.github/workflows/ci.yml` runs on pull requests and pushes targeting `dev` or `main`.
+It validates Docker configuration, backend compilation/lint/tests, frontend lint/typecheck/tests, and dependency audits.
 
-1. **On PR**: Run automated tests (backend pytest + frontend Jest)
-2. **Staging Deployment**: Auto-deploy `dev` branch if tests pass
-3. **Production Deployment**: Manual deploy from `main` after validation
+The backend audit explicitly records `PYSEC-2026-1325` as an exception because it affects the latest `ecdsa` release pulled by `python-jose` and has no fixed release yet. The frontend lockfile overrides `image-size` to a fixed release; the remaining Expo transitive findings are moderate and require a breaking Expo downgrade, so they remain tracked for an Expo upgrade cycle.
 
 ## MVP Exclusions
 
 Features **not included** in v1.0 (postponed post-MVP):
 
-- ❌ Recurring reminders (daily, weekly, monthly)
+- ✅ ~~Recurring reminders (daily, weekly, monthly)~~ , **Implemented in v1.2.0**
 - ❌ Graphical calendar view
 - ❌ Statistics and graphs
 - ❌ Voice messages in reminders
@@ -754,7 +810,7 @@ A detailed log of identified bugs, their root cause, and applied fixes is mainta
 
 This project is licensed under the MIT License.
 
-```
+```text
 MIT License
 
 Copyright (c) 2026 Mickael MUR, Jordann MISO

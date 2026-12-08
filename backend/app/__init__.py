@@ -24,9 +24,9 @@ SessionLocal = None
 
 def init_app(database_url: str):
     """Initialize the application database.
-    
+
     Creates the database engine, session maker, and creates all tables.
-    
+
     Args:
         database_url (str): Database connection URL
     """
@@ -38,10 +38,10 @@ def init_app(database_url: str):
 
 def get_db() -> Generator[Session, None, None]:
     """Dependency to get database session.
-    
+
     Yields:
         Session: SQLAlchemy database session
-        
+
     Note:
         Session is automatically closed after use
     """
@@ -55,19 +55,20 @@ def get_db() -> Generator[Session, None, None]:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Manage application lifespan.
-    
+
     Handles startup and shutdown events for the FastAPI application.
     Properly disposes of database engine on shutdown.
-    
+
     Args:
         app (FastAPI): The FastAPI application instance
-        
+
     Yields:
         None: Control to the application
     """
     yield
     if engine:
         engine.dispose()
+
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     """Adds security headers to every HTTP response."""
@@ -90,10 +91,10 @@ security = HTTPBasic()
 def verify_docs_credentials(
         credentials: HTTPBasicCredentials = Depends(security)):
     """Protects Swagger and ReDoc with HTTP Basic Auth using environment variables.
-    
+
     Args:
         credentials (HTTPBasicCredentials): HTTP Basic credentials from request
-        
+
     Raises:
         HTTPException: If credentials are invalid (401 Unauthorized)
     """
@@ -113,20 +114,23 @@ def verify_docs_credentials(
 
 def create_app():
     """Create and configure the FastAPI application.
-    
+
     Sets up the FastAPI application with:
     - CORS middleware for cross-origin requests
-    - Protected API documentation endpoints (Swagger and ReDoc)
+    - API documentation endpoints only in development (APP_ENV=development)
     - Application lifecycle management
-    
+
     Returns:
         FastAPI: Configured FastAPI application instance
     """
+    is_dev = os.environ.get("APP_ENV") == "development"
     app = FastAPI(
         title="Mnesya app",
         lifespan=lifespan,
         docs_url=None,
-        redoc_url=None)
+        redoc_url=None,
+        openapi_url="/openapi.json" if is_dev else None,
+    )
 
     app.add_middleware(SecurityHeadersMiddleware)
     app.add_middleware(
@@ -137,40 +141,25 @@ def create_app():
         allow_headers=["Content-Type", "Authorization"],
     )
 
-    @app.get("/openapi.json", include_in_schema=False)
-    async def protected_openapi(
-            credentials: HTTPBasicCredentials = Depends(security)):
-        verify_docs_credentials(credentials)
-        return app.openapi()
+    if os.environ.get("APP_ENV") == "development":
+        @app.get("/openapi.json", include_in_schema=False)
+        async def protected_openapi(
+                credentials: HTTPBasicCredentials = Depends(security)):
+            verify_docs_credentials(credentials)
+            return app.openapi()
 
-    @app.get("/docs", include_in_schema=False)
-    async def custom_swagger(
-            credentials: HTTPBasicCredentials = Depends(security)):
-        """Protected Swagger UI endpoint.
-        
-        Args:
-            credentials (HTTPBasicCredentials): HTTP Basic credentials
-            
-        Returns:
-            HTMLResponse: Swagger UI HTML page
-        """
-        verify_docs_credentials(credentials)
-        return get_swagger_ui_html(
-            openapi_url="/openapi.json", title="Mnesya API Docs")
+        @app.get("/docs", include_in_schema=False)
+        async def custom_swagger(
+                credentials: HTTPBasicCredentials = Depends(security)):
+            verify_docs_credentials(credentials)
+            return get_swagger_ui_html(
+                openapi_url="/openapi.json", title="Mnesya API Docs")
 
-    @app.get("/redoc", include_in_schema=False)
-    async def custom_redoc(
-            credentials: HTTPBasicCredentials = Depends(security)):
-        """Protected ReDoc endpoint.
-        
-        Args:
-            credentials (HTTPBasicCredentials): HTTP Basic credentials
-            
-        Returns:
-            HTMLResponse: ReDoc HTML page
-        """
-        verify_docs_credentials(credentials)
-        return get_redoc_html(openapi_url="/openapi.json",
-                              title="Mnesya API ReDoc")
+        @app.get("/redoc", include_in_schema=False)
+        async def custom_redoc(
+                credentials: HTTPBasicCredentials = Depends(security)):
+            verify_docs_credentials(credentials)
+            return get_redoc_html(openapi_url="/openapi.json",
+                                  title="Mnesya API ReDoc")
 
     return app

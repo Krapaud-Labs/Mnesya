@@ -12,15 +12,15 @@ from fastapi.testclient import TestClient
 # Add parent directory to path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../..")))
 
-from app.main import app
-from app import get_db, database as Base
-from app.models.caregiver import CaregiverModel
-from app.models.user import UserModel
-from app.models.pairing_code import PairingCodeModel
-from app.models.reminder import ReminderModel
-from app.models.push_token import PushTokenModel
+from app.main import app  # noqa: E402
+from app import get_db, database as Base  # noqa: E402
+from app.models.caregiver import CaregiverModel  # noqa: E402
+from app.models.user import UserModel  # noqa: E402
+from app.models.pairing_code import PairingCodeModel  # noqa: E402,F401
+from app.models.reminder import ReminderModel  # noqa: E402
+from app.models.push_token import PushTokenModel  # noqa: E402,F401
 
-# Test database URL — définie via TEST_DATABASE_URL dans l'environnement
+# Test database URL - définie via TEST_DATABASE_URL dans l'environnement
 # Fallback vers l'URL Docker si non définie (usage dans docker-compose uniquement)
 TEST_DATABASE_URL = os.getenv(
     "TEST_DATABASE_URL", "postgresql://mnesya_user:changeme@db:5432/mnesya_test_db"
@@ -30,7 +30,9 @@ TEST_DATABASE_URL = os.getenv(
 @pytest.fixture(scope="function")
 def db_session():
     """Create a fresh database session for each test."""
-    engine = create_engine(TEST_DATABASE_URL)
+    # Each test owns a short-lived engine. Keep the pool bounded and dispose
+    # it after teardown so the full API suite cannot exhaust PostgreSQL.
+    engine = create_engine(TEST_DATABASE_URL, pool_size=1, max_overflow=0)
 
     # Create all tables
     Base.metadata.create_all(bind=engine)
@@ -44,6 +46,7 @@ def db_session():
     # Cleanup
     session.close()
     Base.metadata.drop_all(bind=engine)
+    engine.dispose()
 
 
 @pytest.fixture(scope="function")

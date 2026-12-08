@@ -72,6 +72,7 @@ const UserProfileDetailScreen: React.FC<Props> = ({ navigation, route }: Props) 
     const [deleteError, setDeleteError] = useState<boolean>(false);
 
     const [isRefreshingList, setIsRefreshingList] = useState(false);
+
     const [showScrollFade, setShowScrollFade] = useState(true);
     const [isScrollable, setIsScrollable] = useState(false);
     const scrollContainerHeight = useRef(0);
@@ -83,6 +84,7 @@ const UserProfileDetailScreen: React.FC<Props> = ({ navigation, route }: Props) 
     const handleRefreshList = useCallback(async () => {
         setIsRefreshingList(true);
         await reloadReminders();
+
         setIsRefreshingList(false);
     }, [reloadReminders]);
 

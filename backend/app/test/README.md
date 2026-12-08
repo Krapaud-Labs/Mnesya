@@ -498,13 +498,13 @@ Tests use a separate PostgreSQL database:
 def test_my_feature(authenticated_client, sample_user_data):
     """Test for a new feature."""
     client, caregiver = authenticated_client
-    
+
     # Create a user
     response = client.post("/api/users", json=sample_user_data)
     assert response.status_code == 200
-    
+
     user_id = response.json()["user"]["id"]
-    
+
     # Test the feature
     response = client.get(f"/api/users/{user_id}")
     assert response.status_code == 200
