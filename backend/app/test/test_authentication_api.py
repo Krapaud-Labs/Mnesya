@@ -10,8 +10,9 @@ Tests cover:
 
 import pytest
 from fastapi import HTTPException
+from jose import jwt
 
-from app.api.authentication import require_caregiver_role
+from app.api.authentication import SECRET_KEY, require_caregiver_role
 
 
 class TestRegisterEndpoint:
@@ -197,6 +198,19 @@ class TestGetMeEndpoint:
     def test_get_me_invalid_token(self, client):
         """Test getting profile with invalid token fails."""
         client.headers.update({"Authorization": "Bearer invalid.token.here"})
+
+        response = client.get("/api/auth/me")
+
+        assert response.status_code == 401
+
+    def test_get_me_rejects_token_signed_with_another_algorithm(self, client):
+        """The API accepts only the configured HS256 JWT algorithm."""
+        token = jwt.encode(
+            {"sub": "unknown-caregiver", "exp": 2_000_000_000},
+            SECRET_KEY,
+            algorithm="HS512",
+        )
+        client.headers.update({"Authorization": f"Bearer {token}"})
 
         response = client.get("/api/auth/me")
 
