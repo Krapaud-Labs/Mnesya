@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Application mobile React Native et Expo | interfaces aidant et personne accompagnée, stockage local de jetons, notifications | API HTTPS, Expo notifications |
 | API FastAPI | authentification, règles de propriété, contrats REST et persistance | PostgreSQL, variables d environnement |
-| PostgreSQL | comptes, profils, rappels, statuts, tokens push, révocations, médicaments | volume Docker en production |
+| PostgreSQL | comptes, profils, rappels, statuts, tokens push, révocations | volume Docker en production |
 | Worker APScheduler | recherche des rappels dus, répétitions et escalades | PostgreSQL, service Expo |
 | Dokploy et Traefik | déploiement et routage HTTPS de l API | VPS et réseau Docker |
 

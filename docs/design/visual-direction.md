@@ -14,4 +14,4 @@ Une interface calme, rassurante et lisible pour la personne accompagnée, avec u
 
 ## États obligatoires
 
-Chaque écran doit traiter chargement, vide, erreur réseau, succès, action désactivée et focus accessible. La liste des rappels et le pillulier nécessitent une information claire si la synchronisation est inconnue. Les captures et tests sur iOS et Android restent à produire avant une nouvelle livraison.
+Chaque écran doit traiter chargement, vide, erreur réseau, succès, action désactivée et focus accessible. La liste des rappels nécessite une information claire si la synchronisation est inconnue. Les captures et tests sur iOS et Android restent à produire avant une nouvelle livraison.

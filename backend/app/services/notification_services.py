@@ -50,7 +50,7 @@ class NotificationService:
             >>> result = service.send_notification(
             ...     tokens=["ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]"],
             ...     title="Nouveau rappel",
-            ...     body="Il est temps de prendre vos médicaments"
+            ...     body="Il est temps de vous préparer pour votre rendez-vous"
             ... )
         """
         if not tokens:
