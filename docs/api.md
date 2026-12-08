@@ -404,8 +404,8 @@ List all reminders created by the authenticated caregiver.
 [
   {
     "id": "789e0123-e89b-12d3-a456-426614174000",
-    "title": "Take medication",
-    "description": "Take blood pressure medication with water",
+    "title": "Call the doctor",
+    "description": "Ask about the next appointment",
     "scheduled_at": "2026-03-03T14:00:00Z",
     "caregiver_id": "123e4567-e89b-12d3-a456-426614174000",
     "user_id": "456e7890-e89b-12d3-a456-426614174000",
@@ -450,8 +450,8 @@ Create a new reminder.
 
 ```json
 {
-  "title": "Take medication",
-  "description": "Take blood pressure medication with water",
+  "title": "Call the doctor",
+  "description": "Ask about the next appointment",
   "scheduled_at": "2026-03-03T14:00:00Z",
   "user_id": "456e7890-e89b-12d3-a456-426614174000"
 }

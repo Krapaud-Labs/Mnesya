@@ -12,7 +12,6 @@ TABLES = [
     "reminder_status",
     "escalation_log",
     "reminder",
-    "medication",
     "pairing_code",
     "push_token",
     "revoked_token",

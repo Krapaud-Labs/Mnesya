@@ -14,8 +14,8 @@ jest.mock('../../services/reminderService', () => ({
 const mockReminders = [
     {
         id: 'reminder-1',
-        title: 'Take medications',
-        description: 'Morning medications',
+        title: 'Call the doctor',
+        description: 'Morning appointment',
         scheduled_at: '2026-02-26T09:00:00Z',
         user_id: 'user-1',
         caregiver_id: 'caregiver-1',

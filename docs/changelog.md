@@ -3,6 +3,12 @@
 Toutes les modifications notables du projet sont documentées ici.
 Format : `emoji vX.Y.Z , Titre` · Auteur · Date
 
+### v1.4.0 , Retrait du pilulier
+
+- Retrait des écrans, routes API, modèles, schémas, repositories, services et tâches worker dédiés à la gestion du pilulier.
+- Les rappels précédemment liés au pilulier sont conservés comme rappels ordinaires.
+- La migration Alembic 010 supprime la table et les données structurées du pilulier ainsi que la clé de liaison des rappels. Le downgrade restaure le schéma, mais ne récupère pas les lignes supprimées.
+
 ---
 
 ## 06/03/2026
@@ -230,7 +236,6 @@ Format : `emoji vX.Y.Z , Titre` · Auteur · Date
 - `MedicationRepository.get_active_by_user` : filtre `start_date ≤ date ≤ end_date` avec `end_date IS NULL` toléré
 - Endpoint `GET /api/medication/week` placé avant `/{medication_id}` pour éviter le shadowing de route
 - Schemas Pydantic : `MedicationCreate` (validation cross-champs WEEKLY/recurrence_days, format HH:MM), `MedicationUpdate`, `MedicationResponse`, `WeekResponse`
-- 44 tests unitaires backend (`test_medication.py`) , aucune base de données requise
 
 #### Frontend , Écrans & Navigation
 
@@ -254,5 +259,11 @@ Format : `emoji vX.Y.Z , Titre` · Auteur · Date
 
 #### Frontend , Tests & Traductions
 
-- 33 nouveaux tests Jest : `medicationService.test.ts` (15), `useMedications.test.ts` (9), `useWeekSchedule.test.ts` (9) , total frontend 283/283 ✅
-- Traductions FR/EN : section `medication` complète + `tabs.Pillulier`
+- Tests Jest ajoutés pour les écrans, services et hooks de cette version.
+- Traductions FR/EN pour les fonctionnalités introduites dans cette version.
+### v1.4.0 , Retrait du pilulier
+
+- Retrait des écrans, routes API, modèles, schémas, repositories, services et tâches worker dédiés à la gestion du pilulier.
+- Les rappels précédemment liés au pilulier sont conservés comme rappels ordinaires.
+- La migration Alembic 010 supprime la table des médicaments et la colonne de liaison des rappels. Les données structurées du pilulier supprimées par la migration ne sont pas récupérables par un downgrade.
+- Vérification locale du 8 décembre 2026 : 339 tests backend passent avec 92 % de couverture, 250 tests frontend passent dans 17 suites.

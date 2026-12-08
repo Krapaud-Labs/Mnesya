@@ -486,13 +486,13 @@ class TestReminderModel:
     def test_reminder_creation_valid(self):
         """Test creating a reminder with valid data."""
         reminder = ReminderModel()
-        reminder.title = "Take medication"
+        reminder.title = "Call the doctor"
         reminder.description = "Remember to take your morning pills"
         reminder.scheduled_at = datetime.now() + timedelta(hours=1)
         reminder.caregiver_id = uuid4()
         reminder.user_id = uuid4()
 
-        assert reminder.title == "Take medication"
+        assert reminder.title == "Call the doctor"
         assert reminder.description == "Remember to take your morning pills"
 
     def test_reminder_title_validation(self):
@@ -530,8 +530,8 @@ class TestReminderModel:
     def test_reminder_title_whitespace_trimming(self):
         """Test that title whitespace is trimmed."""
         reminder = ReminderModel()
-        reminder.title = "  Take medication  "
-        assert reminder.title == "Take medication"
+        reminder.title = "  Call the doctor  "
+        assert reminder.title == "Call the doctor"
 
     def test_reminder_title_exactly_200_chars(self):
         """Test title with exactly 200 characters (boundary)."""
@@ -938,20 +938,20 @@ class TestReminderSchema:
     def test_reminder_create_valid(self):
         """Test ReminderCreate schema with valid data."""
         reminder_data = ReminderCreate(
-            title="Take medication",
+            title="Call the doctor",
             description="Morning pills",
             scheduled_at=datetime.now() + timedelta(hours=1),
             caregiver_id=uuid4(),
             user_id=uuid4()
         )
 
-        assert reminder_data.title == "Take medication"
+        assert reminder_data.title == "Call the doctor"
         assert reminder_data.description == "Morning pills"
 
     def test_reminder_create_no_description(self):
         """Test ReminderCreate with optional description."""
         reminder_data = ReminderCreate(
-            title="Take medication",
+            title="Call the doctor",
             scheduled_at=datetime.now() + timedelta(hours=1),
             caregiver_id=uuid4(),
             user_id=uuid4()
@@ -1021,12 +1021,12 @@ class TestReminderSchema:
     def test_reminder_create_title_whitespace_trimmed(self):
         """Test ReminderCreate trims title whitespace."""
         reminder = ReminderCreate(
-            title="  Take medication  ",
+            title="  Call the doctor  ",
             scheduled_at=datetime.now() + timedelta(minutes=1),
             caregiver_id=uuid4(),
             user_id=uuid4()
         )
-        assert reminder.title == "Take medication"
+        assert reminder.title == "Call the doctor"
 
     def test_reminder_create_invalid_uuid(self):
         """Test ReminderCreate with invalid UUID."""
@@ -1229,8 +1229,8 @@ class TestEdgeCases:
     def test_unicode_in_reminder_title(self):
         """Test unicode characters in reminder title."""
         reminder = ReminderModel()
-        reminder.title = "Prendre médicament à 10h ☀️"
-        assert "médicament" in reminder.title
+        reminder.title = "Appeler le médecin à 10h ☀️"
+        assert "médecin" in reminder.title
         assert "☀️" in reminder.title
 
     def test_email_case_insensitive(self):
@@ -1288,13 +1288,13 @@ class TestModelInteractions:
     def test_create_complete_reminder(self):
         """Test creating a complete reminder with all fields."""
         reminder = ReminderModel()
-        reminder.title = "Take morning medication"
+        reminder.title = "Call the doctor"
         reminder.description = "Take 2 pills with water"
         reminder.scheduled_at = datetime.now() + timedelta(hours=1)
         reminder.caregiver_id = uuid4()
         reminder.user_id = uuid4()
 
-        assert reminder.title == "Take morning medication"
+        assert reminder.title == "Call the doctor"
         assert reminder.description == "Take 2 pills with water"
         assert isinstance(reminder.caregiver_id, UUID)
         assert isinstance(reminder.user_id, UUID)

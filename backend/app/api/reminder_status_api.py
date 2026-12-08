@@ -472,7 +472,7 @@ async def update_reminder_status(
                             "status_id": "123e4567-e89b-12d3-a456-426614174000",
                             "status": "DONE",
                             "reminder_id": "456e7890-e89b-12d3-a456-426614174000",
-                            "reminder_title": "Take medications",
+                            "reminder_title": "Call the doctor",
                             "user_first_name": "Marie",
                             "user_last_name": "Dupont",
                             "occurred_at": "2026-03-04T10:30:00Z",
@@ -531,7 +531,6 @@ async def get_caregiver_activity_log(
                 user_first_name=e.user_first_name,
                 user_last_name=e.user_last_name,
                 occurred_at=e.created_at,
-                is_medication=getattr(e, 'is_medication', False),
             )
             for e in entries
         ]

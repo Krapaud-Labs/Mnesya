@@ -22,7 +22,7 @@ Mnesya aide une personne accompagnée à suivre ses rappels quotidiens. Un aidan
 
 ## Périmètre actuel
 
-Authentification aidant, profils, appairage par code, rappels unitaires et récurrents, réponses effectuée, reportée ou impossible, notifications push, journal d activité et pillulier sont présents dans le dépôt. Les rappels récurrents et le pillulier sont des évolutions postérieures au MVP initial.
+Authentification aidant, profils, appairage par code, rappels unitaires et récurrents, réponses effectuée, reportée ou impossible, notifications push et journal d activité composent le périmètre actuel. La gestion dédiée du pilulier est retirée du projet. Les rappels restent libres et peuvent être créés ponctuellement ou de façon récurrente.
 
 ## Hors périmètre et limites
 

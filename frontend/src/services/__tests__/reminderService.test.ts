@@ -25,8 +25,8 @@ jest.mock('../api', () => ({
 
 const mockReminder: ReminderData = {
     id: 'reminder-1',
-    title: 'Take medications',
-    description: 'Morning medications',
+    title: 'Call the doctor',
+    description: 'Morning appointment',
     scheduled_at: '2026-02-26T09:00:00Z',
     user_id: 'user-1',
     caregiver_id: 'caregiver-1',
@@ -51,8 +51,8 @@ describe('reminderService', () => {
     describe('createReminder', () => {
         it('should create a reminder and return the data', async () => {
             const payload: CreateReminder = {
-                title: 'Take medications',
-                description: 'Morning medications',
+                title: 'Call the doctor',
+                description: 'Morning appointment',
                 scheduled_at: '2026-02-26T09:00:00Z',
                 user_id: 'user-1',
             };

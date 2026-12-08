@@ -210,7 +210,7 @@
             "scheduling": "Programmation"
         },
         "placeholders": {
-            "Ex. : Take Medication": "Ex : Sieste, appel famille...",
+            "Ex. : Call the doctor": "Ex : Sieste, appel famille...",
             "Enter the description about your reminder": "Entrer la description à propos de votre rappel"
         },
         "buttons": {
@@ -409,78 +409,10 @@
             "defaultUser": "L'utilisateur"
         }
     },
-    "medication": {
-        "title": "Pillulier",
-        "createTitle": "Ajouter un médicament",
-        "weekTitle": "Mon semainier",
-        "selectProfile": "Sélectionner un profil",
-        "selectProfileHint": "Sélectionnez un profil pour voir son pillulier",
-        "empty": "Aucun médicament pour ce profil",
-        "addFirst": "Ajouter un médicament",
-        "today": "Aujourd'hui",
-        "noMeds": "Aucun médicament",
-        "noEndDate": "Sans date de fin",
-        "clearEndDate": "Supprimer la date de fin",
-        "from": "Du",
-        "fields": {
-            "name": "Nom du médicament",
-            "dosage": "Dosage (optionnel)",
-            "frequency": "Fréquence",
-            "days": "Jours de prise",
-            "moments": "Moment de prise",
-            "startDate": "Date de début",
-            "endDate": "Date de fin (optionnel)"
-        },
-        "moments": {
-            "BEFORE_BREAKFAST": "Avant le petit-déj.",
-            "DURING_BREAKFAST": "Pendant le petit-déj.",
-            "AFTER_BREAKFAST": "Après le petit-déj.",
-            "BEFORE_LUNCH": "Avant le déjeuner",
-            "DURING_LUNCH": "Pendant le déjeuner",
-            "AFTER_LUNCH": "Après le déjeuner",
-            "BEFORE_DINNER": "Avant le dîner",
-            "DURING_DINNER": "Pendant le dîner",
-            "AFTER_DINNER": "Après le dîner",
-            "BEDTIME": "Au coucher"
-        },
-        "placeholders": {
-            "name": "Ex : Doliprane",
-            "dosage": "Ex : 500mg"
-        },
-        "frequency": {
-            "DAILY": "Quotidien",
-            "WEEKLY": "Hebdomadaire"
-        },
-        "status": {
-            "DONE": "Pris",
-            "MISSED": "Manqué",
-            "PENDING": "En attente",
-            "POSTPONED": "Reporté"
-        },
-        "buttons": {
-            "save": "Enregistrer"
-        },
-        "errors": {
-            "failedToLoad": "Impossible de charger les médicaments",
-            "nameRequired": "Le nom du médicament est requis",
-            "momentsRequired": "Sélectionnez au moins un moment de prise",
-            "daysRequired": "Sélectionnez au moins un jour"
-        },
-        "deleteModal": {
-            "title": "Supprimer le médicament",
-            "message": "Cette action supprimera également tous les rappels associés. Elle est irréversible.",
-            "confirm": "Supprimer"
-        },
-        "confirmModal": {
-            "title": "Confirmer l'ajout",
-            "message": "Les rappels seront automatiquement créés selon le planning défini."
-        }
-    },
     "tabs": {
         "Home": "Accueil",
         "Profile": "Profil",
         "Reminders": "Rappels",
-        "Pillulier": "Pillulier",
         "Refresh": "Actualiser",
         "Emergency": "Urgences"
     },

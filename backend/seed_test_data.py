@@ -3,8 +3,7 @@
 Creates:
   - 1 caregiver   : marie@test.com / Test1234!
   - 1 user        : Jessica Martin (born 1945-03-12)
-  - 2 medications : Doliprane 500mg (AFTER_BREAKFAST) + Metformine 850mg (AFTER_LUNCH & AFTER_DINNER)
-  - 3 manual reminders : Sieste, Appel famille, Promenade
+  - 9 general reminders : Sieste, Appel famille, Promenade, and other activities
   - ~9 reminder_status spread over the last 5 days (DONE / POSTPONED / UNABLE / MISSED)
 
 Usage (inside the Docker container):
@@ -33,7 +32,6 @@ from app.models.caregiver import CaregiverModel
 from app.models.user import UserModel
 from app.models.reminder import ReminderModel
 from app.models.reminder_status import ReminderStatusModel
-from app.models.medication import MedicationModel
 
 # ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -56,7 +54,6 @@ def make_reminder(
     caregiver_id: uuid.UUID,
     user_id: uuid.UUID,
     days_ago: float,
-    medication_id: uuid.UUID | None = None,
 ) -> ReminderModel:
     r = ReminderModel()
     r._id = uuid.uuid4()
@@ -66,7 +63,6 @@ def make_reminder(
     r._caregiver_id = caregiver_id
     r._user_id = user_id
     r._is_recurring = False
-    r._medication_id = medication_id
     r._created_at = ago(days_ago + 0.1)
     r._updated_at = ago(days_ago + 0.1)
     return r
@@ -99,46 +95,20 @@ def seed() -> None:
 
         caregiver._user_ids = [user._id]
 
-        # ── Medications ──
-        doliprane = MedicationModel()
-        doliprane._id = uuid.uuid4()
-        doliprane._caregiver_id = caregiver._id
-        doliprane._user_id = user._id
-        doliprane._name = "Doliprane"
-        doliprane._dosage = "500mg"
-        doliprane._moments = ["AFTER_BREAKFAST"]
-        doliprane._frequency = "DAILY"
-        doliprane._recurrence_days = None
-        doliprane._start_date = date.today() - timedelta(days=10)
-        db.add(doliprane)
-
-        metformine = MedicationModel()
-        metformine._id = uuid.uuid4()
-        metformine._caregiver_id = caregiver._id
-        metformine._user_id = user._id
-        metformine._name = "Metformine"
-        metformine._dosage = "850mg"
-        metformine._moments = ["AFTER_LUNCH", "AFTER_DINNER"]
-        metformine._frequency = "DAILY"
-        metformine._recurrence_days = None
-        metformine._start_date = date.today() - timedelta(days=10)
-        db.add(metformine)
-        db.flush()
-
         # ── Reminders (manual) ──
         r_sieste    = make_reminder("Sieste", caregiver._id, user._id, days_ago=0.3)
         r_appel     = make_reminder("Appel famille", caregiver._id, user._id, days_ago=1.2)
         r_promenade = make_reminder("Promenade", caregiver._id, user._id, days_ago=3.5)
 
-        # ── Reminders (medication-generated) ──
-        r_doli_1 = make_reminder("Doliprane", caregiver._id, user._id, days_ago=0.4, medication_id=doliprane._id)
-        r_doli_2 = make_reminder("Doliprane", caregiver._id, user._id, days_ago=1.4, medication_id=doliprane._id)
-        r_doli_3 = make_reminder("Doliprane", caregiver._id, user._id, days_ago=2.4, medication_id=doliprane._id)
-        r_met_1  = make_reminder("Metformine", caregiver._id, user._id, days_ago=0.5, medication_id=metformine._id)
-        r_met_2  = make_reminder("Metformine", caregiver._id, user._id, days_ago=1.5, medication_id=metformine._id)
-        r_met_3  = make_reminder("Metformine", caregiver._id, user._id, days_ago=4.5, medication_id=metformine._id)
+        # ── Additional general reminders ──
+        r_course = make_reminder("Rendez-vous médical", caregiver._id, user._id, days_ago=0.4)
+        r_appel_medecin = make_reminder("Appeler le médecin", caregiver._id, user._id, days_ago=1.4)
+        r_hydratation = make_reminder("Boire un verre d'eau", caregiver._id, user._id, days_ago=2.4)
+        r_courses = make_reminder("Préparer les courses", caregiver._id, user._id, days_ago=0.5)
+        r_lecture = make_reminder("Lire le courrier", caregiver._id, user._id, days_ago=1.5)
+        r_visite = make_reminder("Visite de la famille", caregiver._id, user._id, days_ago=4.5)
 
-        for r in [r_sieste, r_appel, r_promenade, r_doli_1, r_doli_2, r_doli_3, r_met_1, r_met_2, r_met_3]:
+        for r in [r_sieste, r_appel, r_promenade, r_course, r_appel_medecin, r_hydratation, r_courses, r_lecture, r_visite]:
             db.add(r)
         db.flush()
 
@@ -146,18 +116,18 @@ def seed() -> None:
         statuses = [
             # Aujourd'hui
             make_status(r_sieste._id,    "DONE",      0.3),
-            make_status(r_doli_1._id,    "DONE",      0.4),
-            make_status(r_met_1._id,     "POSTPONED", 0.5),
+            make_status(r_course._id,   "DONE",      0.4),
+            make_status(r_courses._id,  "POSTPONED", 0.5),
             # Hier
             make_status(r_appel._id,     "UNABLE",    1.2),
-            make_status(r_doli_2._id,    "MISSED",    1.4),
-            make_status(r_met_2._id,     "DONE",      1.5),
+            make_status(r_appel_medecin._id, "MISSED", 1.4),
+            make_status(r_lecture._id,   "DONE",      1.5),
             # Il y a 2 jours
-            make_status(r_doli_3._id,    "DONE",      2.4),
+            make_status(r_hydratation._id, "DONE",    2.4),
             # Il y a 3 jours
             make_status(r_promenade._id, "POSTPONED", 3.5),
             # Il y a 4 jours
-            make_status(r_met_3._id,     "MISSED",    4.5),
+            make_status(r_visite._id,    "MISSED",    4.5),
         ]
 
         for s in statuses:
@@ -169,7 +139,6 @@ def seed() -> None:
     print("  Caregiver : marie@test.com / Test1234!")
     print("  User      : Jessica Martin")
     print("  Rappels   : Sieste, Appel famille, Promenade")
-    print("  Médicaments: Doliprane 500mg (après petit-déj.), Metformine 850mg (après déj. & dîner)")
     print("  Statuts   : 9 entrées sur 5 jours différents")
 
 

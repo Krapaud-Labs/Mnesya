@@ -51,7 +51,7 @@ A **pairing code** is automatically generated and shown on screen. Share this 6-
 
 1. From the dashboard, select a user profile
 2. Tap **Add reminder**
-3. Enter a title (e.g. "Take medication"), an optional description, and pick a date and time
+3. Enter a title (for example, "Call the doctor"), an optional description, and pick a date and time
 4. Tap **Save**
 
 The system will send a push notification to the elderly person's device at the scheduled time.
