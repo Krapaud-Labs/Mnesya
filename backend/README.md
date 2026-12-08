@@ -156,7 +156,7 @@ pytest --cov=app --cov-report=html
 # Open htmlcov/index.html
 ```
 
-**Expected results:** 165 passed, 0 failed.
+**Expected results:** 298 passed, 0 failed, including API and model/schema unit tests.
 
 ---
 

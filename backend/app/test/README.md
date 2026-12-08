@@ -4,9 +4,9 @@ Complete test suite for all Mnesya API endpoints.
 
 ## Test Results
 
-**Last Run:** March 6, 2026  
-**Status:** ✅ **296/296 tests passed** (166 API tests + 130 unit tests)  
-**Execution Time:** 51.31 seconds
+**Last Run:** December 8, 2026
+**Status:** ✅ **298/298 tests passed** (168 API tests + 130 unit tests)
+**Execution Time:** ~61 seconds
 
 ## Test Structure
 
@@ -16,7 +16,7 @@ Tests are organized by API in separate files:
 backend/app/test/
 ├── __init__.py                      # Package marker
 ├── conftest.py                      # Shared fixtures and pytest configuration
-├── test_authentication_api.py       # Tests for /api/auth (19 tests)
+├── test_authentication_api.py       # Tests for /api/auth (21 tests)
 ├── test_caregiver_api.py           # Tests for /api/caregivers (14 tests)
 ├── test_user_api.py                # Tests for /api/users (27 tests)
 ├── test_pairing_api.py             # Tests for /api/pairing (18 tests)
@@ -115,7 +115,7 @@ In addition to API integration tests, `test.py` contains comprehensive unit test
 
 ## Test Summary Table
 
-### 1. Authentication API (`/api/auth`) - 19 tests ✅
+### 1. Authentication API (`/api/auth`) - 21 tests ✅
 
 | # | Test Name | Endpoint | Status | Description |
 | --- | ------------ | -------- | ------ | ----------- |
@@ -319,7 +319,7 @@ In addition to API integration tests, `test.py` contains comprehensive unit test
 
 ## Tested APIs - Summary
 
-### 1. Authentication API (`/api/auth`) - 19 tests
+### 1. Authentication API (`/api/auth`) - 21 tests
 
 - **POST /register** - New caregiver registration
 - **POST /login** - Login with email/password
@@ -376,6 +376,8 @@ In addition to API integration tests, `test.py` contains comprehensive unit test
 cd docker
 docker-compose -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from tests
 ```
+
+Pytest is configured to collect both `test_*.py` API suites and `test.py`, which contains 130 model and schema unit tests.
 
 This command:
 

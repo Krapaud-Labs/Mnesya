@@ -259,9 +259,9 @@ class TestCaregiverModel:
             caregiver.password = "Short1!"
 
         # Too long
-        msg = "Length should not be greater than 20"
+        msg = "Length should not be greater than 72"
         with pytest.raises(ValueError, match=msg):
-            caregiver.password = "VeryLongPassword123!" * 2
+            caregiver.password = "VeryLongPassword123!" * 4
 
     def test_caregiver_password_validation_requirements(self):
         """Test password character requirements."""
@@ -283,7 +283,7 @@ class TestCaregiverModel:
             caregiver.password = "NOLOWERCASE123!"
 
         # Missing special character
-        msg_special = "Password should have at least one of the symbols"
+        msg_special = "Password should have at least one special character"
         with pytest.raises(ValueError, match=msg_special):
             caregiver.password = "NoSpecial123"
 
@@ -292,7 +292,8 @@ class TestCaregiverModel:
         caregiver = CaregiverModel()
         caregiver.password = "ValidPass123!"
 
-        assert caregiver.password == "ValidPass123!"
+        assert caregiver.password != "ValidPass123!"
+        assert caregiver.verify_password("ValidPass123!")
 
     def test_caregiver_hash_password(self):
         """Test password hashing returns a different value than plaintext."""
@@ -352,13 +353,13 @@ class TestCaregiverModel:
         """Test password with exactly 8 characters (minimum boundary)."""
         caregiver = CaregiverModel()
         caregiver.password = "Valid12!"
-        assert caregiver.password == "Valid12!"
+        assert caregiver.verify_password("Valid12!")
 
     def test_caregiver_password_exactly_20_chars(self):
         """Test password with exactly 20 characters (maximum boundary)."""
         caregiver = CaregiverModel()
-        caregiver.password = "Valid123!Valid123!ab"  # Exactly 20
-        assert len(caregiver.password) == 20
+        caregiver.password = "Valid123!Valid123!ab"  # 20 characters
+        assert caregiver.verify_password("Valid123!Valid123!ab")
 
     def test_caregiver_password_7_chars(self):
         """Test password with 7 characters (below minimum)."""
@@ -371,9 +372,8 @@ class TestCaregiverModel:
         """Test password with 21 characters (above maximum)."""
         caregiver = CaregiverModel()
 
-        msg = "Length should not be greater than 20"
-        with pytest.raises(ValueError, match=msg):
-            caregiver.password = "Valid123!Valid123!abc"  # 21 chars
+        caregiver.password = "Valid123!Valid123!abc"  # 21 characters
+        assert caregiver.verify_password("Valid123!Valid123!abc")
 
     def test_caregiver_password_all_lowercase_no_upper(self):
         """Test password without uppercase letters."""
@@ -403,7 +403,7 @@ class TestCaregiverModel:
         """Test password without special characters."""
         caregiver = CaregiverModel()
 
-        msg = "Password should have at least one of the symbols"
+        msg = "Password should have at least one special character"
         with pytest.raises(ValueError, match=msg):
             caregiver.password = "ValidPass123"
 
@@ -411,20 +411,16 @@ class TestCaregiverModel:
         """Test password with invalid special characters."""
         caregiver = CaregiverModel()
 
-        # Valid special chars are: $@#%*!~&
-        # Characters like ^ or + should fail
-        msg = "Password should have at least one of the symbols"
+        # Characters outside the supported special-character set are rejected.
+        msg = "Password should have at least one special character"
         with pytest.raises(ValueError, match=msg):
-            caregiver.password = "ValidPass123^"
-
-        with pytest.raises(ValueError, match=msg):
-            caregiver.password = "ValidPass123+"
+            caregiver.password = "ValidPass123§"
 
     def test_caregiver_password_whitespace_trimming(self):
         """Test that password whitespace is trimmed."""
         caregiver = CaregiverModel()
         caregiver.password = "  ValidPass123!  "
-        assert caregiver.password == "ValidPass123!"
+        assert caregiver.verify_password("ValidPass123!")
 
     def test_caregiver_name_whitespace_trimming(self):
         """Test that names are trimmed."""
@@ -629,10 +625,10 @@ class TestReminderStatusModel:
     def test_reminder_status_creation_valid(self):
         """Test creating a reminder status with valid data."""
         status = ReminderStatusModel()
-        status.status = "completed"
+        status.status = "DONE"
         status.reminder_id = uuid4()
 
-        assert status.status == "completed"
+        assert status.status == "DONE"
         assert isinstance(status.reminder_id, UUID)
 
     def test_reminder_status_validation(self):
@@ -640,40 +636,33 @@ class TestReminderStatusModel:
         status = ReminderStatusModel()
 
         # Empty status
-        with pytest.raises(ValueError, match="status is required"):
+        with pytest.raises(ValueError, match="Status is required"):
             status.status = ""
 
         # Whitespace only
-        with pytest.raises(ValueError, match="status is required"):
+        with pytest.raises(ValueError, match="Status is required"):
             status.status = "   "
 
     def test_reminder_status_whitespace_trimming(self):
         """Test that status whitespace is trimmed."""
         status = ReminderStatusModel()
-        status.status = "  completed  "
-        assert status.status == "completed"
+        status.status = "  done  "
+        assert status.status == "DONE"
 
     def test_reminder_status_exactly_15_chars(self):
         """Test status with exactly 15 characters (boundary)."""
         status = ReminderStatusModel()
-        status_15 = "a" * 15
-        status.status = status_15
-        assert status.status == status_15
+        with pytest.raises(ValueError, match="Invalid status"):
+            status.status = "a" * 15
 
     def test_reminder_status_common_values(self):
         """Test common status values."""
         status = ReminderStatusModel()
-        common_statuses = [
-            "pending",
-            "completed",
-            "missed",
-            "cancelled",
-            "snoozed",
-            "acknowledged"]
+        common_statuses = ["pending", "done", "postponed", "unable", "missed"]
 
         for status_value in common_statuses:
             status.status = status_value
-            assert status.status == status_value
+            assert status.status == status_value.upper()
 
     def test_reminder_status_reminder_id_is_uuid(self):
         """Test that reminder_id accepts UUID."""
@@ -689,9 +678,7 @@ class TestReminderStatusModel:
         status = ReminderStatusModel()
         long_status = "a" * 201
 
-        # Note: validation checks for 200 chars limit
-        msg = "status is required and must be <= 200 chars"
-        with pytest.raises(ValueError, match=msg):
+        with pytest.raises(ValueError, match="Invalid status"):
             status.status = long_status
 
 
@@ -889,12 +876,12 @@ class TestCaregiverSchema:
 
     def test_caregiver_create_password_too_long(self):
         """Test CaregiverCreate password too long."""
-        with pytest.raises(ValueError, match="not be greater than 20"):
+        with pytest.raises(ValueError, match="Password does not meet requirements"):
             CaregiverCreate(
                 first_name="Jane",
                 last_name="Smith",
                 email="jane@example.com",
-                password="ValidPass123!ValidPass123!"
+                password="ValidPass123!" * 7
             )
 
     def test_caregiver_create_email_whitespace(self):
@@ -1005,7 +992,7 @@ class TestReminderSchema:
         with pytest.raises(ValueError, match="Title is required"):
             ReminderCreate(
                 title="   ",
-                scheduled_at=datetime.now(),
+                scheduled_at=datetime.now() + timedelta(minutes=1),
                 caregiver_id=uuid4(),
                 user_id=uuid4()
             )
@@ -1025,7 +1012,7 @@ class TestReminderSchema:
         title_200 = "a" * 200
         reminder = ReminderCreate(
             title=title_200,
-            scheduled_at=datetime.now(),
+            scheduled_at=datetime.now() + timedelta(minutes=1),
             caregiver_id=uuid4(),
             user_id=uuid4()
         )
@@ -1035,7 +1022,7 @@ class TestReminderSchema:
         """Test ReminderCreate trims title whitespace."""
         reminder = ReminderCreate(
             title="  Take medication  ",
-            scheduled_at=datetime.now(),
+            scheduled_at=datetime.now() + timedelta(minutes=1),
             caregiver_id=uuid4(),
             user_id=uuid4()
         )
@@ -1084,11 +1071,11 @@ class TestReminderStatusSchema:
     def test_reminder_status_create_valid(self):
         """Test ReminderStatusCreate schema with valid data."""
         status_data = ReminderStatusCreate(
-            status="completed",
+            status="DONE",
             reminder_id=uuid4()
         )
 
-        assert status_data.status == "completed"
+        assert status_data.status == "DONE"
 
     def test_reminder_status_create_missing_required_fields(self):
         """Test ReminderStatusCreate with missing required fields."""
@@ -1098,7 +1085,7 @@ class TestReminderStatusSchema:
 
         # Missing reminder_id
         with pytest.raises(ValueError):
-            ReminderStatusCreate(status="completed")
+            ReminderStatusCreate(status="DONE")
 
     def test_reminder_status_create_empty_status(self):
         """Test ReminderStatusCreate rejects empty status."""
@@ -1126,40 +1113,34 @@ class TestReminderStatusSchema:
 
     def test_reminder_status_create_status_exactly_15_chars(self):
         """Test ReminderStatusCreate accepts status with exactly 15 chars."""
-        status_15 = "a" * 15
-        status = ReminderStatusCreate(
-            status=status_15,
-            reminder_id=uuid4()
-        )
-        assert len(status.status) == 15
+        with pytest.raises(ValidationError, match="Invalid status"):
+            ReminderStatusCreate(status="a" * 15, reminder_id=uuid4())
 
     def test_reminder_status_create_status_whitespace_trimmed(self):
         """Test ReminderStatusCreate trims status whitespace."""
         status = ReminderStatusCreate(
-            status="  completed  ",
+            status="  done  ",
             reminder_id=uuid4()
         )
-        assert status.status == "completed"
+        assert status.status == "DONE"
 
     def test_reminder_status_create_invalid_uuid(self):
         """Test ReminderStatusCreate with invalid UUID."""
         with pytest.raises(ValueError):
             ReminderStatusCreate(
-                status="completed",
+                status="DONE",
                 reminder_id="not-a-uuid"
             )
 
     def test_reminder_status_update_partial(self):
         """Test ReminderStatusUpdate with partial fields."""
         update = ReminderStatusUpdate(status="missed")
-        assert update.status == "missed"
-        assert update.reminder_id is None
+        assert update.status == "MISSED"
 
     def test_reminder_status_update_all_none(self):
         """Test ReminderStatusUpdate with all fields None."""
-        update = ReminderStatusUpdate()
-        assert update.status is None
-        assert update.reminder_id is None
+        with pytest.raises(ValidationError):
+            ReminderStatusUpdate()
 
     def test_reminder_status_update_invalid_status(self):
         """Test ReminderStatusUpdate rejects invalid status."""
@@ -1168,7 +1149,7 @@ class TestReminderStatusSchema:
 
     def test_reminder_status_update_whitespace_status(self):
         """Test ReminderStatusUpdate rejects whitespace-only status."""
-        with pytest.raises(ValueError, match="not empty"):
+        with pytest.raises(ValidationError, match="Status is required"):
             ReminderStatusUpdate(status="   ")
 
 
@@ -1197,7 +1178,7 @@ class TestEdgeCases:
         for char in valid_special_chars:
             password = f"Valid123{char}"
             caregiver.password = password
-            assert char in caregiver.password
+            assert caregiver.verify_password(password)
 
     def test_reminder_scheduled_at_past_date(self):
         """Test reminder with past scheduled date."""
@@ -1332,11 +1313,11 @@ class TestModelInteractions:
 
         # Create status for this reminder
         status = ReminderStatusModel()
-        status.status = "pending"
+        status.status = "PENDING"
         status.reminder_id = reminder_id
 
         assert status.reminder_id == reminder_id
-        assert status.status == "pending"
+        assert status.status == "PENDING"
 
 
 # ==================== SUMMARY ====================

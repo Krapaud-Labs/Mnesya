@@ -11,6 +11,10 @@ Tests cover:
 import pytest
 from datetime import datetime, timedelta
 
+from fastapi import HTTPException
+
+from app.api.authentication import require_caregiver_role
+
 
 class TestRegisterEndpoint:
     """Tests for POST /api/auth/register"""
@@ -44,7 +48,7 @@ class TestRegisterEndpoint:
         )
 
         assert response.status_code == 400
-        assert "already registered" in response.json()["detail"].lower()
+        assert response.json()["detail"] == "Registration failed"
 
     def test_register_invalid_email(self, client):
         """Test registration with invalid email format."""
@@ -261,3 +265,19 @@ class TestRefreshTokenEndpoint:
         response = client.post("/api/auth/refresh")
 
         assert response.status_code == 401
+
+
+class TestCaregiverRoleDependency:
+    """Tests for the caregiver-only authorization dependency."""
+
+    def test_accepts_caregiver_role(self):
+        token_payload = {"sub": "caregiver-id", "role": "caregiver"}
+
+        assert require_caregiver_role(token_payload) is token_payload
+
+    def test_rejects_non_caregiver_role(self):
+        with pytest.raises(HTTPException) as error:
+            require_caregiver_role({"sub": "user-id", "role": "user"})
+
+        assert error.value.status_code == 403
+        assert error.value.detail == "Caregiver role required"

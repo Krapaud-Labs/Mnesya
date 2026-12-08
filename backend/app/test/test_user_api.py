@@ -111,9 +111,9 @@ class TestCreateUserProfile:
         client, caregiver = authenticated_client
 
         profiles_data = [
-            {"first_name": "User1", "last_name": "Test", "birthday": "1950-01-01"},
-            {"first_name": "User2", "last_name": "Test", "birthday": "1960-02-02"},
-            {"first_name": "User3", "last_name": "Test", "birthday": "1970-03-03"},
+            {"first_name": "User One", "last_name": "Test", "birthday": "1950-01-01"},
+            {"first_name": "User Two", "last_name": "Test", "birthday": "1960-02-02"},
+            {"first_name": "User Three", "last_name": "Test", "birthday": "1970-03-03"},
         ]
 
         created_ids = []
