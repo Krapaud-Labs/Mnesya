@@ -95,8 +95,8 @@ def build_reminder_response(reminder, current_status: str = None) -> ReminderRes
                     "example": [
                         {
                             "id": "123e4567-e89b-12d3-a456-426614174000",
-                            "title": "Take medication",
-                            "description": "Take blood pressure medication with water",
+                            "title": "Call the doctor",
+                            "description": "Call the doctor about an appointment",
                             "scheduled_at": "2026-02-27T14:00:00Z",
                             "caregiver_id": "987e6543-e89b-12d3-a456-426614174000",
                             "user_id": "456e7890-e89b-12d3-a456-426614174000",
@@ -196,8 +196,8 @@ async def get_all_reminder_by_caregiver(
                     "example": [
                         {
                             "id": "123e4567-e89b-12d3-a456-426614174000",
-                            "title": "Take medication",
-                            "description": "Take blood pressure medication with water",
+                            "title": "Call the doctor",
+                            "description": "Call the doctor about an appointment",
                             "scheduled_at": "2026-02-27T14:00:00Z",
                             "caregiver_id": "987e6543-e89b-12d3-a456-426614174000",
                             "user_id": "456e7890-e89b-12d3-a456-426614174000",
@@ -294,8 +294,8 @@ async def get_all_reminder_by_user(
                 "application/json": {
                     "example": {
                         "id": "123e4567-e89b-12d3-a456-426614174000",
-                        "title": "Take medication",
-                        "description": "Take blood pressure medication with water",
+                        "title": "Call the doctor",
+                        "description": "Call the doctor about an appointment",
                         "scheduled_at": "2026-02-27T14:00:00Z",
                         "caregiver_id": "987e6543-e89b-12d3-a456-426614174000",
                         "user_id": "456e7890-e89b-12d3-a456-426614174000",
@@ -402,7 +402,7 @@ async def get_reminder(
     - Returns 403 Forbidden if access is denied
 
     **Use cases:**
-    - Create medication reminders
+    - Create general reminders
     - Schedule appointments
     - Set up daily task reminders
     """,
@@ -413,8 +413,8 @@ async def get_reminder(
                 "application/json": {
                     "example": {
                         "id": "123e4567-e89b-12d3-a456-426614174000",
-                        "title": "Take medication",
-                        "description": "Take blood pressure medication with water",
+                        "title": "Call the doctor",
+                        "description": "Call the doctor about an appointment",
                         "scheduled_at": "2026-02-27T14:00:00Z",
                         "caregiver_id": "987e6543-e89b-12d3-a456-426614174000",
                         "user_id": "456e7890-e89b-12d3-a456-426614174000",
@@ -553,8 +553,8 @@ async def create_reminder(
                 "application/json": {
                     "example": {
                         "id": "123e4567-e89b-12d3-a456-426614174000",
-                        "title": "Take medication",
-                        "description": "Take blood pressure medication with food",
+                        "title": "Call the doctor",
+                        "description": "Prepare for the appointment",
                         "scheduled_at": "2026-02-27T15:00:00Z",
                         "caregiver_id": "987e6543-e89b-12d3-a456-426614174000",
                         "user_id": "456e7890-e89b-12d3-a456-426614174000",

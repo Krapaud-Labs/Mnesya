@@ -232,7 +232,7 @@ const CreateReminderScreen: React.FC<Props> = ({ navigation }) => {
                         </Text>
                         <View style={[styles.input, showTitleError && commonStyles.inputError]}>
                             <TextInput
-                                placeholder={t('CreateReminder.placeholders.Ex. : Take Medication')}
+                                placeholder={t('CreateReminder.placeholders.Ex. : Call the doctor')}
                                 onChangeText={(newText) => {
                                     setShowTitleError(false);
                                     setReminderTitle(newText);

@@ -172,7 +172,7 @@ def create_test_reminder(db_session):
 def sample_reminder_data():
     """Sample reminder data for testing."""
     return {
-        "title": "Take medication",
-        "description": "Remember to take your morning medication",
+        "title": "Call the doctor",
+        "description": "Remember the morning appointment",
         "scheduled_at": (datetime.now(timezone.utc) + timedelta(days=1)).isoformat(),
     }

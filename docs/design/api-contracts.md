@@ -13,7 +13,6 @@ L API utilise JSON sur HTTPS, des UUID et des dates ISO 8601 UTC. Les endpoints 
 | `/api/pairing` | génération, vérification et refresh | aidant ou code temporaire |
 | `/api/reminder` et `/api/reminder-status` | rappels, statuts, historique, activité | propriétaire ou utilisateur appairé |
 | `/api/push-tokens` | enregistrement de terminal | jeton valide |
-| `/api/medication` | pillulier et semaine | aidant propriétaire ou utilisateur autorisé |
 
 ## Contrat critique : appairage
 

@@ -5,25 +5,27 @@ Complete test suite for all Mnesya API endpoints.
 ## Test Results
 
 **Last Run:** December 8, 2026
-**Status:** ✅ **298/298 tests passed** (168 API tests + 130 unit tests)
+**Status:** ✅ **339/339 tests passed**, with **92% total coverage**
 **Execution Time:** ~61 seconds
 
 ## Test Structure
 
-Tests are organized by API in separate files:
+Tests are organized by API, repository, service, and domain area:
 
 ```text
 backend/app/test/
 ├── __init__.py                      # Package marker
 ├── conftest.py                      # Shared fixtures and pytest configuration
-├── test_authentication_api.py       # Tests for /api/auth (21 tests)
-├── test_caregiver_api.py           # Tests for /api/caregivers (14 tests)
-├── test_user_api.py                # Tests for /api/users (27 tests)
-├── test_pairing_api.py             # Tests for /api/pairing (18 tests)
-├── test_reminder_api.py            # Tests for /api/reminder (36 tests)
-├── test_reminder_status_api.py     # Tests for /api/reminder-status (32 tests)
-├── test_push_notification_api.py   # Tests for /api/push-notifications (20 tests)
-└── test.py                         # Unit tests for models and schemas (130 tests)
+├── test_authentication_api.py       # Authentication endpoint tests
+├── test_caregiver_api.py            # Caregiver endpoint tests
+├── test_user_api.py                 # User endpoint tests
+├── test_pairing_api.py              # Pairing endpoint tests
+├── test_reminder_api.py             # Generic reminder endpoint tests
+├── test_reminder_status_api.py      # Reminder status endpoint tests
+├── test_push_notification_api.py    # Push token endpoint tests
+├── test_notification_services.py    # Expo notification service tests
+├── test_*_repository.py             # Persistence tests
+└── test.py / test_recurrence.py     # Models, schemas, and recurrence tests
 ```
 
 ## Unit Tests (test.py) - 130 tests ✅

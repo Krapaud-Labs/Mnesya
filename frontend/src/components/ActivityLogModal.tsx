@@ -55,7 +55,6 @@ const STATUS_CONFIG: Record<
 
 const ALL_STATUSES: StatusKey[] = ['DONE', 'POSTPONED', 'UNABLE', 'MISSED'];
 
-type EntryType = 'ALL' | 'REMINDER' | 'MEDICATION';
 
 const MONTHS: Record<string, string[]> = {
     fr: ['jan', 'fév', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sep', 'oct', 'nov', 'déc'],
@@ -78,7 +77,7 @@ interface LogEntryProps {
 const LogEntryRow: React.FC<LogEntryProps> = ({ entry }) => {
     const { t } = useTranslation();
     const config = STATUS_CONFIG[entry.status as StatusKey] ?? STATUS_CONFIG['MISSED'];
-    const accentColor = entry.is_medication ? '#9C27B0' : '#4A90E2';
+    const accentColor = '#4A90E2';
 
     return (
         <View style={[styles.entryRow, { borderLeftColor: accentColor }]}>
@@ -122,7 +121,6 @@ const ActivityLogModal: React.FC<ActivityLogModalProps> = ({
     const { t, i18n } = useTranslation();
     const [activeStatuses, setActiveStatuses] = useState<StatusKey[]>([]);
     const [selectedUser, setSelectedUser] = useState<string | null>(null);
-    const [activeType, setActiveType] = useState<EntryType>('ALL');
     const [showScrollFade, setShowScrollFade] = useState(true);
     const [isScrollable, setIsScrollable] = useState(false);
     const scrollContainerHeight = useRef(0);
@@ -165,10 +163,7 @@ const ActivityLogModal: React.FC<ActivityLogModalProps> = ({
     const filteredEntries = (entries ?? []).filter(e => {
         const statusOk = activeStatuses.length === 0 || activeStatuses.includes(e.status as StatusKey);
         const userOk = selectedUser === null || `${e.user_first_name} ${e.user_last_name}` === selectedUser;
-        const typeOk = activeType === 'ALL'
-            || (activeType === 'MEDICATION' && e.is_medication)
-            || (activeType === 'REMINDER' && !e.is_medication);
-        return statusOk && userOk && typeOk;
+        return statusOk && userOk;
     });
 
     const groupedByDay = (() => {
@@ -207,27 +202,6 @@ const ActivityLogModal: React.FC<ActivityLogModalProps> = ({
 
     const renderFilters = () => (
         <View style={styles.filtersContainer}>
-            {/* Type filter — segmented control */}
-            <View style={styles.segmented}>
-                {([
-                    { type: 'ALL',        icon: 'layers-outline',  color: '#666666' },
-                    { type: 'REMINDER',   icon: 'alarm-outline',   color: '#4A90E2' },
-                    { type: 'MEDICATION', icon: 'medkit-outline',  color: '#9C27B0' },
-                ] as { type: EntryType; icon: keyof typeof Ionicons.glyphMap; color: string }[]).map(({ type, icon, color }) => {
-                    const isActive = activeType === type;
-                    return (
-                        <TouchableOpacity
-                            key={type}
-                            style={[styles.segment, isActive && { backgroundColor: color }]}
-                            onPress={() => setActiveType(type)}
-                            activeOpacity={0.8}
-                        >
-                            <Ionicons name={icon} size={16} color={isActive ? '#FFFFFF' : '#AAAAAA'} />
-                        </TouchableOpacity>
-                    );
-                })}
-            </View>
-
             {/* Status chips — act as both summary and filter */}
             <View style={styles.statusFilterRow}>
                 {ALL_STATUSES.map(status => {
