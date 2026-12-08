@@ -16,7 +16,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useTranslation } from 'react-i18next';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useFocusEffect } from '@react-navigation/native';
 import type { UserTabsParamList } from '../types/index';
 import { commonStyles } from '../styles/commonStyles';
@@ -30,7 +30,7 @@ import type { UserProfileData, ReminderData } from '../types/interfaces';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-type Props = NativeStackScreenProps<UserTabsParamList, 'Refresh'>;
+type Props = BottomTabScreenProps<UserTabsParamList>;
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 

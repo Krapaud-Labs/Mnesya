@@ -4,9 +4,9 @@ Complete test suite for the Mnesya React Native application.
 
 ## Test Results
 
-**Last Run:** March 6, 2026  
-**Status:** ✅ **220/220 tests passed** (16 test suites)  
-**Execution Time:** ~3.2 seconds
+**Last Run:** December 8, 2026
+**Status:** ✅ **219/219 tests passed** (16 test suites)
+**Execution Time:** ~5 seconds
 
 ## Test Structure
 
@@ -418,15 +418,17 @@ frontend/src/
 | Service — reminder | `src/services/__tests__/reminderService.test.ts` | 16 |
 | Service — token | `src/services/__tests__/tokenService.test.ts` | 11 |
 | Util — validation (utils/) | `src/utils/__tests__/validation.test.ts` | 17 |
-| **Total** | **16 suites** | **220** |
+| **Total** | **16 suites** | **219** |
 
 ## Running Tests
+
+From `frontend/`, run `npm ci --legacy-peer-deps` and then `npm test -- --runInBand`. The Jest transformer `babel-jest` is declared explicitly in `devDependencies` because the Jest configuration uses it.
 
 ### All tests
 
 ```bash
 cd frontend
-npx jest
+npm test -- --runInBand
 ```
 
 ### Verbose output (with individual test names)

@@ -8,6 +8,12 @@ Tests cover:
 - POST /api/auth/refresh - Refresh access token
 """
 
+import pytest
+from fastapi import HTTPException
+from jose import jwt
+
+from app.api.authentication import SECRET_KEY, require_caregiver_role
+
 
 class TestRegisterEndpoint:
     """Tests for POST /api/auth/register"""
@@ -41,7 +47,7 @@ class TestRegisterEndpoint:
         )
 
         assert response.status_code == 400
-        assert "already registered" in response.json()["detail"].lower()
+        assert response.json()["detail"] == "Email already registered"
 
     def test_register_invalid_email(self, client):
         """Test registration with invalid email format."""
@@ -197,6 +203,19 @@ class TestGetMeEndpoint:
 
         assert response.status_code == 401
 
+    def test_get_me_rejects_token_signed_with_another_algorithm(self, client):
+        """The API accepts only the configured HS256 JWT algorithm."""
+        token = jwt.encode(
+            {"sub": "unknown-caregiver", "exp": 2_000_000_000},
+            SECRET_KEY,
+            algorithm="HS512",
+        )
+        client.headers.update({"Authorization": f"Bearer {token}"})
+
+        response = client.get("/api/auth/me")
+
+        assert response.status_code == 401
+
 
 class TestLogoutEndpoint:
     """Tests for POST /api/auth/logout"""
@@ -258,3 +277,19 @@ class TestRefreshTokenEndpoint:
         response = client.post("/api/auth/refresh")
 
         assert response.status_code == 401
+
+
+class TestCaregiverRoleDependency:
+    """Tests for the caregiver-only authorization dependency."""
+
+    def test_accepts_caregiver_role(self):
+        token_payload = {"sub": "caregiver-id", "role": "caregiver"}
+
+        assert require_caregiver_role(token_payload) is token_payload
+
+    def test_rejects_non_caregiver_role(self):
+        with pytest.raises(HTTPException) as error:
+            require_caregiver_role({"sub": "user-id", "role": "user"})
+
+        assert error.value.status_code == 403
+        assert error.value.detail == "Caregiver role required"

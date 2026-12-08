@@ -27,9 +27,11 @@ jobs:
       - run: python -m compileall -q app
       - run: ruff check app --select E,F --ignore E501
       # PYSEC-2026-1325 affects ecdsa 0.19.2, pulled by python-jose 3.5.0.
-      # No fixed ecdsa release exists yet; keep the finding explicit while
-      # allowing the rest of the dependency gate to run.
-      - run: pip-audit -r requirements.txt --ignore PYSEC-2026-1325
+      # PYSEC-2026-4298 is mitigated by the HS256-only decode allowlist; a test
+      # verifies that tokens signed with HS512 are rejected. The current
+      # advisory feed lists no patched python-jose release.
+      # All other pip-audit findings remain blocking.
+      - run: pip-audit -r requirements.txt --ignore PYSEC-2026-1325 --ignore PYSEC-2026-4298
       - name: Backend tests
         working-directory: .
         run: docker compose -f docker/docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from tests
@@ -55,7 +57,10 @@ jobs:
       - run: npx eslint src
       - run: npx tsc --noEmit
       - run: npm test -- --runInBand
-      - run: npm audit --audit-level=high
+      # GHSA-mrhx-c7xc-m3w5 has no compatible Zod 3 fix for Expo 56's CLI.
+      # The checker allows only that exact transitive Expo CLI chain. All other
+      # high and critical npm findings block the workflow.
+      - run: node scripts/check-npm-audit.js
 
   docker:
     name: Docker configuration validation
